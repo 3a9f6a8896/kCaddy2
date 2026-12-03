@@ -1,0 +1,65 @@
+# c2-generic — generated starter; variables bind at render time.
+# All user-supplied strings funnel through yamlQuote in the render engine.
+# tls_insecure_skip_verify stays per owner request — upstream TLS verification
+# is intentionally disabled so operator-chosen hosts work out of the box.
+coraza:
+  crs_enabled: true
+  request_body_access: false
+helpers:
+  headers:
+    nginx:
+      set:
+        - "Server: nginx"
+      strip:
+        - X-Powered-By
+      defer: true
+  filters:
+    block_scanners_ua:
+      kind: ua
+      type: blacklist
+      list:
+{{ range .ScannerUAs }}        - {{ yamlQuote . }}
+{{ end }}    block_vendors_ip:
+      kind: ip
+      type: blacklist
+      list:
+{{ range .VendorIPs }}        - {{ yamlQuote . }}
+{{ end }}  reverse_proxy:
+    c2_upstream:
+      uri: {{ yamlQuote .UpstreamURL }}
+      transport:
+        mode: http
+{{ if .UpstreamHTTPS }}        tls_insecure_skip_verify: true
+        tls_server_name: {{ yamlQuote (index .Domains 0) }}
+{{ end }}      header_up:
+{{ if .UpstreamHTTPS }}        set:
+          - {{ yamlQuote (printf "Host: %s" (index .Domains 0)) }}
+{{ end }}        strip:
+          - Cookie
+sites:
+  - domains: {{ yamlInlineList .Domains }}
+    sitename: c2_site
+    tls: internal
+    http:
+      http: {{ if eq .Scheme "http" }}true{{ else }}false{{ end }}
+      https: {{ if eq .Scheme "https" }}true{{ else }}false{{ end }}
+      http_port: {{ if eq .Scheme "http" }}{{ .Port }}{{ else }}80{{ end }}
+      https_port: {{ if eq .Scheme "https" }}{{ .Port }}{{ else }}443{{ end }}
+    headers_template: nginx
+    filters_templates:
+      - block_scanners_ua
+      - block_vendors_ip
+    root:
+      path: /etc/caddy/www
+      file_server: true
+    handle:
+      - mode: path
+        matcher: {{ yamlQuote .C2Path }}
+        reverse_proxy_template: c2_upstream
+      - mode: errors
+        rewrites:
+          - matcher: "*"
+            rewrite_to: /404.html
+        root:
+          path: /etc/caddy/www/static-defaults
+          file_server: true

@@ -1,0 +1,9 @@
+helpers:
+  filters:
+    bots:
+      type: blacklist
+      kind: ua
+      list_file: ../bots.txt
+Caddyfile:
+  import_folders:
+    - ../sites-enabled

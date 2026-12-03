@@ -1,0 +1,12 @@
+helpers:
+  headers:
+    web: {}
+  filters:
+    bots: {}
+  matchers:
+    api: []
+  reverse_proxy:
+    app: {}
+Caddyfile:
+  import_folders:
+    - sites-enabled

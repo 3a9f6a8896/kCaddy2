@@ -1,0 +1,7 @@
+{# Named matcher profile: site-scoped @name { ... } #}
+{% import "helpers/matcher_macros.j2" render_clause %}
+@{{ at_name }} {
+{% for clause in clauses %}
+{{ render_clause(clause, 1) }}
+{% endfor %}
+}

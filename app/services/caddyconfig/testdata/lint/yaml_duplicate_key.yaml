@@ -1,0 +1,5 @@
+Caddyfile:
+  import_folders:
+    - sites-enabled
+  encode: gzip
+  encode: zstd

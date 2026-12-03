@@ -1,0 +1,16 @@
+helpers:
+  matchers:
+    api_matcher:
+      name: api
+      clauses:
+        - path: /api/*
+Caddyfile:
+  import_folders:
+    - sites-enabled
+sites:
+  - sitename: shop
+    domains: shop.example
+    response_matcher: "@api"
+    handle:
+      - matcher: "@api_matcher"
+      - matcher: /static/*

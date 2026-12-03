@@ -1,0 +1,11 @@
+helpers:
+  reverse_proxy:
+    prof:
+      matcher: '*' # inline keep
+      uri: http://x:8080
+      header_up:
+        set:
+          - 'A: b'
+      header_down:
+        set:
+          - 'C: d'

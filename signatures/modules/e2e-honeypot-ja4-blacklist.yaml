@@ -1,0 +1,15 @@
+id: e2e-honeypot-ja4-blacklist
+kind: list
+target: ja4
+role: blacklist
+source:
+  type: file
+  url: ""
+  path: testing/e2e/signatures/e2e-honeypot-ja4-blacklist.txt
+  format: line_list
+  comment_prefix: "#"
+  separator: "\n"
+refresh:
+  interval: 24h
+  if_modified_since: false
+license: Unlicense

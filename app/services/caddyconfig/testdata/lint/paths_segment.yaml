@@ -1,0 +1,6 @@
+paths:
+  root: /etc/caddy
+  www: public/www
+Caddyfile:
+  import_folders:
+    - sites-enabled

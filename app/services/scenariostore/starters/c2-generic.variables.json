@@ -1,0 +1,10 @@
+{
+  "version": "1",
+  "fields": [
+    {"id":"scheme","type":"enum","label":"Listener scheme","values":["http","https"],"default":"https","required":true},
+    {"id":"port","type":"port","label":"Listener port","default":443,"required":true},
+    {"id":"domains","type":"domain-list","label":"Listener domains","minItems":1,"required":true},
+    {"id":"c2_path","type":"path","label":"C2 path","default":"/update/v2/telemetry/check","required":true},
+    {"id":"upstream_url","type":"url","label":"Upstream URL","required":true}
+  ]
+}

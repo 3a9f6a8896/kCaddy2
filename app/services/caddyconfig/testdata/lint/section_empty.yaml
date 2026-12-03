@@ -1,0 +1,7 @@
+Caddyfile:
+  import_folders:
+    - sites-enabled
+helpers:
+  headers: {}
+  filters:
+sites: []

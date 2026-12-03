@@ -1,0 +1,51 @@
+{# Forced JA4 + Coraza DetectionOnly audit inject. #}
+{# Expects: coraza_*, global_logger_audit_path, indent, ja4h_enabled, ja4_upstream_header (sanitized; empty = no override). #}
+{# route {} preserves source order; no global order request_header. #}
+{{ indent }}route {
+{{ indent }}	ja4 {
+{{ indent }}		var_name ja4
+{{ indent }}	}
+{{ indent }}	request_header -Ja4
+{{ indent }}	request_header -X-KCaddy-Ja4-Overridden
+{{ indent }}	request_header -X-KCaddy-Ja4-Override-Header
+{%- if ja4_upstream_header %}
+{{ indent }}	map {http.request.header.{{ ja4_upstream_header }}} {http.vars.ja4} {
+{{ indent }}		~^\s*$ ""
+{{ indent }}		~^(.+)$ "${1}"
+{{ indent }}		default ""
+{{ indent }}	}
+{{ indent }}	request_header Ja4 {http.vars.ja4}
+{{ indent }}	request_header X-KCaddy-Ja4-Overridden "true"
+{{ indent }}	request_header X-KCaddy-Ja4-Override-Header "{{ ja4_upstream_header }}"
+{%- else %}
+{{ indent }}	request_header Ja4 {http.vars.ja4}
+{%- endif %}
+{%- if ja4h_enabled %}
+{{ indent }}	ja4h_header
+{%- endif %}
+{{ indent }}	coraza_waf {
+{%- if coraza_crs_enabled %}
+{{ indent }}		load_owasp_crs
+{%- endif %}
+{{ indent }}		directives `
+{{ indent }}			SecRuleEngine DetectionOnly
+{{ indent }}			SecRequestBodyAccess {% if coraza_request_body_access %}On{% else %}Off{% endif %}
+{{ indent }}			SecAuditEngine On
+{{ indent }}			SecAuditLogType Serial
+{{ indent }}			SecAuditLogFormat JSON
+{{ indent }}			SecAuditLogParts {{ coraza_audit_log_parts }}
+{{ indent }}			SecAuditLog {{ global_logger_audit_path }}
+{%- if coraza_crs_enabled %}
+{{ indent }}			Include @coraza.conf-recommended
+{{ indent }}			Include @crs-setup.conf.example
+{{ indent }}			Include @owasp_crs/*.conf
+{%- else %}
+{{ indent }}			SecRule REQUEST_URI "@unconditionalMatch" "id:1000,phase:1,pass,nolog"
+{%- endif %}
+{{ indent }}		`
+{{ indent }}	}
+{%- if honeypot_participating %}
+{% include "snippets/honeypot.j2" %}
+{%- endif %}
+{% if not leave_open %}{{ indent }}}
+{% endif %}

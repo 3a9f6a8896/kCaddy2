@@ -1,0 +1,7 @@
+Caddyfile:
+  import_folders:
+    - sites-enabled
+sites:
+  - sitename: shop
+  - sitename: shop
+    domains: shop.example

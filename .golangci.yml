@@ -1,0 +1,137 @@
+# golangci-lint v2 — one-way dependency matrix + clientcli/agentcli isolation
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - depguard
+  settings:
+    depguard:
+      rules:
+        services-no-interfaces:
+          list-mode: lax
+          files:
+            - "**/app/services/**/*.go"
+            - "!**/*_test.go"
+          deny:
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/interfaces
+              desc: "services must not import interfaces (A009/D026)"
+        services-no-core:
+          list-mode: lax
+          files:
+            - "**/app/services/**/*.go"
+            - "!**/*_test.go"
+          deny:
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/core
+              desc: "services must not import core (D026)"
+        port-no-services:
+          list-mode: lax
+          files:
+            - "**/app/port/**/*.go"
+            - "!**/*_test.go"
+          deny:
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/services
+              desc: "port must not import services"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/interfaces
+              desc: "port must not import interfaces"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/platform
+              desc: "port must not import platform"
+        platform-no-app:
+          list-mode: lax
+          files:
+            - "**/app/platform/**/*.go"
+            - "!**/*_test.go"
+          deny:
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/services
+              desc: "platform imports nothing in app (D027)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/interfaces
+              desc: "platform imports nothing in app (D027)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/core
+              desc: "platform imports nothing in app (D027)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/port
+              desc: "platform imports nothing in app (D027)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/workers
+              desc: "platform imports nothing in app (D027)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/contract
+              desc: "platform imports nothing in app (D027)"
+        workers-no-interfaces:
+          list-mode: lax
+          files:
+            - "**/app/workers/**/*.go"
+            - "!**/*_test.go"
+          deny:
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/interfaces
+              desc: "workers must not import interfaces"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/core
+              desc: "workers must not import core"
+        clientcli-no-server:
+          list-mode: lax
+          files:
+            - "**/clientcli/*.go"
+            - "**/clientcli/**/*.go"
+            - "!**/*_test.go"
+          deny:
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/core
+              desc: "clientcli must not import server packages (D038/D043)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/services
+              desc: "clientcli must not import server packages (D038/D043)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/interfaces/http
+              desc: "clientcli must not import server packages (D038/D043)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/workers
+              desc: "clientcli must not import server packages (D038/D043)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/interfaces/cli
+              desc: "clientcli must not import server CLI"
+        agentcli-no-server:
+          list-mode: lax
+          files:
+            - "**/agentcli/*.go"
+            - "**/agentcli/**/*.go"
+            - "!**/*_test.go"
+          allow:
+            - github.com/3a9f6a8896/kcaddy2/app/services/agentstore
+          deny:
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/core
+              desc: "agentcli may import contract+platform only (D043)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/services
+              desc: "agentcli may import contract+platform only (D043)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/interfaces/http
+              desc: "agentcli may import contract+platform only (D043)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/workers
+              desc: "agentcli may import contract+platform only (D043)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/interfaces/cli
+              desc: "agentcli may import contract+platform only (D043)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/interfaces/clientcli
+              desc: "agentcli may import contract+platform only (D043)"
+        # caddydcli may import services (caddycompile/caddyproc/caddyops).
+        # Keep it isolated from agent/client CLI packages.
+        caddydcli-isolation:
+          list-mode: lax
+          files:
+            - "**/caddydcli/*.go"
+            - "**/caddydcli/**/*.go"
+            - "!**/*_test.go"
+          deny:
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/interfaces/agentcli
+              desc: "caddydcli must not import agentcli (isolated packages)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/interfaces/clientcli
+              desc: "caddydcli must not import clientcli (isolated packages)"
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/interfaces/cli
+              desc: "caddydcli must not import mgt cli package"
+        # Leaf command builders are assembled only by kcaddycli (single `kcaddy` binary);
+        # they must never import the assembler. Isolation between leaves is the
+        # per-package rules above (moved from binary to package boundary).
+        leaves-no-assembler:
+          list-mode: lax
+          files:
+            - "**/app/interfaces/cli/*.go"
+            - "**/app/interfaces/cli/**/*.go"
+            - "**/app/interfaces/agentcli/**/*.go"
+            - "**/app/interfaces/caddydcli/**/*.go"
+            - "**/app/interfaces/clientcli/**/*.go"
+            - "**/app/interfaces/compilercli/**/*.go"
+          deny:
+            - pkg: github.com/3a9f6a8896/kcaddy2/app/interfaces/kcaddycli
+              desc: "leaf CLI builders must not import the kcaddycli assembler"
+
+run:
+  timeout: 5m

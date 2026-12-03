@@ -1,0 +1,189 @@
+# kCaddy2 user-facing Taskfile.
+#
+# Permanent task ID table. IDs are stable: never renumbered, retired IDs are not reused.
+# Only user and shared tasks live here; helpers are `internal: true`.
+# Dev/internal tasks live in Taskfile.dev.yml under the `dev:` namespace
+# (`task --list-all` shows them). Root must not depend on dev: (public tree has no dev file).
+#
+#  ID  Task            Status
+#   1  install:wizard  user
+#   2  start           user
+#   3  stop            user
+#   4  status          user
+#   5  logs            user
+#   6  update          user
+#   7  backup          user
+#   8  uninstall       user
+#   9  docker:up       shared quick boot
+#  10  docker:down     shared stop
+version: "3"
+
+includes:
+  dev:
+    taskfile: ./Taskfile.dev.yml
+    optional: true
+    dir: "{{.ROOT_DIR}}"
+
+vars:
+  DOCKER_DIR: infra/docker
+  COMPOSE_BASE: "{{.DOCKER_DIR}}/docker-compose.yml"
+  COMPOSE_DEV: "{{.DOCKER_DIR}}/dev.yml"
+  COMPOSE_PROJECT: kcaddy2
+  ENV_FILE: .env
+
+tasks:
+  default:
+    # no desc: hidden from --list, still runnable
+    silent: true
+    cmds:
+      - task --list --sort none
+
+  install:wizard:
+    aliases: ["1"]
+    desc: Interactive installer (install.sh)
+    cmds:
+      - sh ./install.sh
+
+  start:
+    aliases: ["2"]
+    desc: Start kcaddy (systemd unit if installed, else background process)
+    cmds:
+      - sh ./scripts/kcaddyctl.sh start
+
+  stop:
+    aliases: ["3"]
+    desc: Stop kcaddy (only a validated kcaddy pid is ever signalled)
+    cmds:
+      - sh ./scripts/kcaddyctl.sh stop
+
+  status:
+    aliases: ["4"]
+    desc: Show service/process state, kcaddy version and /readyz
+    cmds:
+      - sh ./scripts/kcaddyctl.sh status
+
+  logs:
+    aliases: ["5"]
+    desc: Follow logs (journalctl if the unit is active, else logs/kcaddy.log)
+    cmds:
+      - sh ./scripts/kcaddyctl.sh logs
+
+  update:
+    aliases: ["6"]
+    desc: Update the install in place via install.sh (or re-run the curl|sh installer)
+    cmds:
+      - sh ./install.sh --yes --dir "${KCADDY_HOME:-/opt/kcaddy}"
+
+  backup:
+    aliases: ["7"]
+    desc: Archive config+data to $KCADDY_HOME/backups (mode 600, never deletes)
+    cmds:
+      - sh ./scripts/kcaddyctl.sh backup
+
+  uninstall:
+    aliases: ["8"]
+    desc: Uninstall via install.sh --uninstall
+    cmds:
+      - sh ./install.sh --uninstall --dir "${KCADDY_HOME:-/opt/kcaddy}"
+
+  docker:up:
+    aliases: ["9"]
+    desc: Init KCADDY_ROOT, start caddy daemon + `kcaddy mgt`, wait for caddyd.sock + Console readyz
+    deps: [docker:env-check, docker:validate]
+    cmds:
+      - task: docker:config:init
+      - docker compose -p {{.COMPOSE_PROJECT}} --env-file {{.ENV_FILE}} -f {{.COMPOSE_BASE}} -f {{.COMPOSE_DEV}} --profile app up -d --build
+      - |
+        echo "Waiting for caddy daemon control socket (caddyd.sock)..."
+        for i in $(seq 1 30); do
+          if docker compose -p {{.COMPOSE_PROJECT}} --env-file {{.ENV_FILE}} -f {{.COMPOSE_BASE}} -f {{.COMPOSE_DEV}} --profile app exec -T app \
+            test -S /etc/caddy/run/kcaddy/caddyd.sock >/dev/null 2>&1; then
+            echo "kcaddyd control listening on unix:///etc/caddy/run/kcaddy/caddyd.sock"
+            break
+          fi
+          if [ "$i" -eq 30 ]; then
+            echo "caddy daemon did not create caddyd.sock in time. Logs:" >&2
+            docker compose -p {{.COMPOSE_PROJECT}} --env-file {{.ENV_FILE}} -f {{.COMPOSE_BASE}} -f {{.COMPOSE_DEV}} --profile app logs --tail=80 app >&2 || true
+            exit 1
+          fi
+          sleep 2
+        done
+        echo "Waiting for stock caddy child (kcaddy caddy status → running)..."
+        for i in $(seq 1 30); do
+          st="$(docker compose -p {{.COMPOSE_PROJECT}} --env-file {{.ENV_FILE}} -f {{.COMPOSE_BASE}} -f {{.COMPOSE_DEV}} --profile app exec -T app \
+            env XDG_RUNTIME_DIR=/etc/caddy/run kcaddy caddy status 2>/dev/null || true)"
+          if printf '%s' "$st" | grep -qE 'state:[[:space:]]+running'; then
+            echo "caddy running:"
+            printf '%s\n' "$st"
+            break
+          fi
+          if [ "$i" -eq 30 ]; then
+            echo "caddy did not reach state=running in time. status:" >&2
+            printf '%s\n' "$st" >&2
+            docker compose -p {{.COMPOSE_PROJECT}} --env-file {{.ENV_FILE}} -f {{.COMPOSE_BASE}} -f {{.COMPOSE_DEV}} --profile app exec -T app \
+              caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >&2 || true
+            docker compose -p {{.COMPOSE_PROJECT}} --env-file {{.ENV_FILE}} -f {{.COMPOSE_BASE}} -f {{.COMPOSE_DEV}} --profile app logs --tail=80 app >&2 || true
+            exit 1
+          fi
+          sleep 2
+        done
+        echo "Waiting for kcaddy mgt Console (in-container :7770/readyz)..."
+        for i in $(seq 1 30); do
+          if docker compose -p {{.COMPOSE_PROJECT}} --env-file {{.ENV_FILE}} -f {{.COMPOSE_BASE}} -f {{.COMPOSE_DEV}} --profile app exec -T app \
+            curl -sf http://127.0.0.1:7770/readyz >/dev/null 2>&1; then
+            echo "kcaddy mgt Console ready: http://127.0.0.1:7770/"
+            exit 0
+          fi
+          if [ "$i" -eq 30 ]; then
+            echo "kcaddy mgt did not become ready in time. Logs:" >&2
+            docker compose -p {{.COMPOSE_PROJECT}} --env-file {{.ENV_FILE}} -f {{.COMPOSE_BASE}} -f {{.COMPOSE_DEV}} --profile app logs --tail=80 app >&2 || true
+            exit 1
+          fi
+          sleep 2
+        done
+
+  docker:down:
+    aliases: ["10"]
+    desc: Stop compose stacks (app, db, cache profiles)
+    deps: [docker:env-check]
+    cmds:
+      - docker compose -p {{.COMPOSE_PROJECT}} --env-file {{.ENV_FILE}} -f {{.COMPOSE_BASE}} -f {{.COMPOSE_DEV}} --profile app --profile db --profile cache down
+
+  docker:env-check:
+    internal: true
+    desc: Ensure .env exists for Compose (redirector seed ships in infra/docker/seed/)
+    cmds:
+      - |
+        set -e
+        if [ ! -f "{{.ENV_FILE}}" ]; then
+          echo "Missing {{.ENV_FILE}} — copy .env.example to {{.ENV_FILE}} and adjust values."
+          exit 1
+        fi
+        if [ -f .env.example ]; then
+          for key in POSTGRES_USER POSTGRES_PASSWORD POSTGRES_DB; do
+            if ! grep -q "^${key}=" "{{.ENV_FILE}}" 2>/dev/null; then
+              line="$(grep "^${key}=" .env.example | head -1 || true)"
+              if [ -n "$line" ]; then
+                printf '%s\n' "$line" >> "{{.ENV_FILE}}"
+                echo "docker:env-check: appended ${key} from .env.example (required for --profile db / task e2e:up)"
+              fi
+            fi
+          done
+        fi
+        if [ ! -f "{{.DOCKER_DIR}}/seed/kcaddy.yaml" ]; then
+          echo "Missing {{.DOCKER_DIR}}/seed/kcaddy.yaml — required for caddy daemon config-init." >&2
+          exit 1
+        fi
+
+  docker:validate:
+    internal: true
+    desc: Dry-validate Dockerfile pin set / stages (S-245; no network)
+    cmds:
+      - sh {{.DOCKER_DIR}}/validate-dockerfile.sh
+
+  docker:config:init:
+    internal: true
+    desc: Seed KCADDY_ROOT volume with redirector kcaddy.yaml (Alpine one-shot)
+    deps: [docker:env-check]
+    cmds:
+      - docker compose -p {{.COMPOSE_PROJECT}} --env-file {{.ENV_FILE}} -f {{.COMPOSE_BASE}} --profile app run --rm config-init

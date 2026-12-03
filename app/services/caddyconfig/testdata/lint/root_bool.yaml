@@ -1,0 +1,4 @@
+force_rebuild: maybe
+Caddyfile:
+  import_folders:
+    - sites-enabled

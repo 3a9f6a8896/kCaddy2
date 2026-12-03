@@ -1,0 +1,579 @@
+version: "2"
+sql:
+  # ── PostgreSQL ─────────────────────────────────────────────────────────────
+  - engine: "postgresql"
+    queries: "queries/pg/"
+    schema: "migrations/pg/"
+    gen:
+      go:
+        package: "gen"
+        out: "gen"
+        emit_json_tags: true
+        emit_prepared_queries: false
+        emit_interface: true
+        emit_exact_table_names: false
+        emit_empty_slices: true
+        overrides:
+          # ── UUID columns (NOT NULL) ────────────────────────────────────────
+          - column: "users.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "sessions.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "sessions.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "refresh_tokens.session_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "auth_challenges.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "auth_challenges.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "password_reset_tokens.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "two_factor_devices.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "two_factor_devices.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "totp_enrollments.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "totp_enrollments.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "profile_engagement_links.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "profile_engagement_links.engagement_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "sending_profiles.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "engagements.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "engagement_members.engagement_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "engagement_members.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "events.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "weblogs.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "webhooks.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "webauthn_credentials.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "webauthn_credentials.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "webauthn_sessions.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "webauthn_sessions.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "event_suppressions.event_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "user_tab_seen.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "user_roles.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+
+          # ── Nullable UUID columns ─────────────────────────────────────────
+          - column: "engagements.created_by"
+            go_type: { import: "github.com/google/uuid", type: "NullUUID" }
+          - column: "events.actor_user_id"
+            go_type: { import: "github.com/google/uuid", type: "NullUUID" }
+          - column: "events.actor_session_id"
+            go_type: { import: "github.com/google/uuid", type: "NullUUID" }
+          - column: "weblogs.user_id"
+            go_type: { import: "github.com/google/uuid", type: "NullUUID" }
+          - column: "weblogs.session_id"
+            go_type: { import: "github.com/google/uuid", type: "NullUUID" }
+          - column: "event_suppressions.deleted_by"
+            go_type: { import: "github.com/google/uuid", type: "NullUUID" }
+
+          # ── Timestamp columns (NOT NULL) → time.Time ──────────────────────
+          - column: "users.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "users.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "sessions.expires_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "sessions.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "sessions.last_active"
+            go_type: { import: "time", type: "Time" }
+          - column: "refresh_tokens.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "auth_challenges.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "auth_challenges.expires_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "password_reset_tokens.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "password_reset_tokens.expires_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "two_factor_devices.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "totp_enrollments.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "totp_enrollments.expires_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "settings_config.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "settings_server.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "settings_security.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "settings_secret_values.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "sending_profiles.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "sending_profiles.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "engagements.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "engagements.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "events.occurred_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "weblogs.occurred_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "webhooks.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "webhooks.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "webauthn_credentials.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "webauthn_credentials.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "webauthn_sessions.expires_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "webauthn_sessions.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "event_suppressions.deleted_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "user_tab_seen.seen_at"
+            go_type: { import: "time", type: "Time" }
+
+          # ── Nullable timestamp columns → sql.NullTime ─────────────────────
+          - column: "users.locked_until"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "users.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "two_factor_devices.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "sending_profiles.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "engagements.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "weblogs.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "webhooks.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "webauthn_credentials.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "settings_secrets.last_set_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "api_keys.last_used_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "api_keys.expires_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "api_keys.revoked_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+
+          # ── api_keys UUID + timestamp (NOT NULL) ──────────────────────────
+          - column: "api_keys.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "api_keys.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "api_keys.created_at"
+            go_type: { import: "time", type: "Time" }
+
+          # ── signatures catalog (PG BOOLEAN → bool, not BoolInt) ───────────
+          - column: "signatures.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "signatures.first_seen_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "signatures.last_seen_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "signatures.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "signatures.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "signatures.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "signatures.ja4_overridden"
+            go_type: { type: "bool" }
+          - column: "signatures.ua_is_bot_token"
+            go_type: { type: "bool" }
+          - column: "signature_list_sources.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "signature_list_sources.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "signature_list_sources.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "signature_list_sources.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "signature_list_sources.last_refresh_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "signature_list_sources.if_modified_since"
+            go_type: { type: "bool" }
+          - column: "signature_list_memberships.signature_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "signature_list_memberships.source_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "signature_list_memberships.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "signature_events.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "signature_events.signature_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "signature_events.occurred_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "signature_events.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "signature_events.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "signature_tail_cursors.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "signature_tail_cursors.last_line_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+
+          # ── refresh_tokens new columns ─────────────────────────────────────
+          - column: "refresh_tokens.family"
+            go_type: { import: "database/sql", type: "NullString" }
+          - column: "refresh_tokens.generation"
+            go_type: { type: "int32" }
+
+          # ── JSON columns (NOT NULL) → json.RawMessage ─────────────────────
+          - column: "settings_security.password_policy"
+            go_type: { import: "encoding/json", type: "RawMessage" }
+          - column: "webauthn_sessions.session_data"
+            go_type: { import: "encoding/json", type: "RawMessage" }
+
+          # ── Nullable JSON TEXT → stypes.NullRawJSON (PG string + SQLite []byte) ─
+          - column: "events.payload"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullRawJSON" }
+          - column: "two_factor_devices.blob"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullRawJSON" }
+          - column: "weblogs.request_headers"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullRawJSON" }
+          - column: "settings_server.rate_limit"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullRawJSON" }
+          - column: "settings_server.certificate"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullRawJSON" }
+
+          # ── Boolean columns (INTEGER NOT NULL) → BoolInt (pgx int4-safe) ─
+          - column: "users.is_admin"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "users.require_password_change"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "engagements.active"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "webhooks.active"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "settings_config.pending_reload"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "settings_secrets.is_set"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "weblogs.authenticated"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "refresh_tokens.is_revoked"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+
+          # ── Nullable bool (INTEGER nullable) → BoolInt / NullBoolInt ──────
+          - column: "events.authenticated"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt", pointer: true }
+          - column: "sending_profiles.auth_enabled"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullBoolInt" }
+          - column: "sending_profiles.dkim_signing"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullBoolInt" }
+
+          # ── int64 (INTEGER columns that need 64-bit) ──────────────────────
+          - column: "settings_config.id"
+            go_type: { type: "int64" }
+          - column: "settings_security.id"
+            go_type: { type: "int64" }
+          - column: "settings_server.id"
+            go_type: { type: "int64" }
+          - column: "webauthn_credentials.sign_count"
+            go_type: { type: "int64" }
+
+          # ── Custom types ──────────────────────────────────────────────────
+          - column: "auth_challenges.methods"
+            go_type:
+              import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes"
+              package: "stypes"
+              type: "JSONStringSlice"
+          - column: "webauthn_credentials.credential_id"
+            go_type:
+              import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes"
+              package: "stypes"
+              type: "Base64Bytes"
+          - column: "webauthn_credentials.public_key"
+            go_type:
+              import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes"
+              package: "stypes"
+              type: "Base64Bytes"
+          - column: "webauthn_credentials.aaguid"
+            go_type:
+              import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes"
+              package: "stypes"
+              type: "Base64Bytes"
+
+  # ── SQLite ─────────────────────────────────────────────────────────────────
+  - engine: "sqlite"
+    queries: "queries/sqlite/"
+    schema: "migrations/sqlite/"
+    gen:
+      go:
+        package: "gensqlite"
+        out: "gensqlite"
+        emit_json_tags: true
+        emit_prepared_queries: false
+        emit_interface: true
+        emit_exact_table_names: false
+        emit_empty_slices: true
+        overrides:
+          # ── UUID columns (NOT NULL) ────────────────────────────────────────
+          - column: "users.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "sessions.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "sessions.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "refresh_tokens.session_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "auth_challenges.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "auth_challenges.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "password_reset_tokens.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "two_factor_devices.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "two_factor_devices.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "totp_enrollments.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "totp_enrollments.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "profile_engagement_links.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "profile_engagement_links.engagement_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "sending_profiles.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "engagements.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "engagement_members.engagement_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "engagement_members.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "events.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "weblogs.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "webhooks.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "webauthn_credentials.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "webauthn_credentials.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "webauthn_sessions.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "webauthn_sessions.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "event_suppressions.event_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "user_tab_seen.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "user_roles.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+
+          # ── Nullable UUID columns ─────────────────────────────────────────
+          - column: "engagements.created_by"
+            go_type: { import: "github.com/google/uuid", type: "NullUUID" }
+          - column: "events.actor_user_id"
+            go_type: { import: "github.com/google/uuid", type: "NullUUID" }
+          - column: "events.actor_session_id"
+            go_type: { import: "github.com/google/uuid", type: "NullUUID" }
+          - column: "weblogs.user_id"
+            go_type: { import: "github.com/google/uuid", type: "NullUUID" }
+          - column: "weblogs.session_id"
+            go_type: { import: "github.com/google/uuid", type: "NullUUID" }
+          - column: "event_suppressions.deleted_by"
+            go_type: { import: "github.com/google/uuid", type: "NullUUID" }
+
+          # ── Timestamp columns (NOT NULL) → time.Time ──────────────────────
+          - column: "users.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "users.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "sessions.expires_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "sessions.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "sessions.last_active"
+            go_type: { import: "time", type: "Time" }
+          - column: "refresh_tokens.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "auth_challenges.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "auth_challenges.expires_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "password_reset_tokens.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "password_reset_tokens.expires_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "two_factor_devices.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "totp_enrollments.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "totp_enrollments.expires_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "settings_config.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "settings_server.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "settings_security.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "settings_secret_values.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "sending_profiles.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "sending_profiles.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "engagements.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "engagements.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "events.occurred_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "weblogs.occurred_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "webhooks.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "webhooks.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "webauthn_credentials.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "webauthn_credentials.updated_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "webauthn_sessions.expires_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "webauthn_sessions.created_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "event_suppressions.deleted_at"
+            go_type: { import: "time", type: "Time" }
+          - column: "user_tab_seen.seen_at"
+            go_type: { import: "time", type: "Time" }
+
+          # ── Nullable timestamp columns → sql.NullTime ─────────────────────
+          - column: "users.locked_until"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "users.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "two_factor_devices.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "sending_profiles.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "engagements.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "weblogs.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "webhooks.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "webauthn_credentials.deleted_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "settings_secrets.last_set_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "api_keys.last_used_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "api_keys.expires_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+          - column: "api_keys.revoked_at"
+            go_type: { import: "database/sql", type: "NullTime" }
+
+          # ── api_keys UUID + timestamp (NOT NULL) ──────────────────────────
+          - column: "api_keys.id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "api_keys.user_id"
+            go_type: { import: "github.com/google/uuid", type: "UUID" }
+          - column: "api_keys.created_at"
+            go_type: { import: "time", type: "Time" }
+
+          # ── refresh_tokens new columns ─────────────────────────────────────
+          - column: "refresh_tokens.family"
+            go_type: { import: "database/sql", type: "NullString" }
+          - column: "refresh_tokens.generation"
+            go_type: { type: "int32" }
+
+          # ── JSON columns (NOT NULL) → json.RawMessage ─────────────────────
+          - column: "settings_security.password_policy"
+            go_type: { import: "encoding/json", type: "RawMessage" }
+          - column: "webauthn_sessions.session_data"
+            go_type: { import: "encoding/json", type: "RawMessage" }
+
+          # ── Nullable JSON TEXT → stypes.NullRawJSON (PG string + SQLite []byte) ─
+          - column: "events.payload"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullRawJSON" }
+          - column: "two_factor_devices.blob"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullRawJSON" }
+          - column: "weblogs.request_headers"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullRawJSON" }
+          - column: "settings_server.rate_limit"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullRawJSON" }
+          - column: "settings_server.certificate"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullRawJSON" }
+
+          # ── Boolean columns (INTEGER NOT NULL) → BoolInt (pgx int4-safe) ─
+          - column: "users.is_admin"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "users.require_password_change"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "engagements.active"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "webhooks.active"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "settings_config.pending_reload"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "settings_secrets.is_set"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "weblogs.authenticated"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+          - column: "refresh_tokens.is_revoked"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt" }
+
+          # ── Nullable bool (INTEGER nullable) → BoolInt / NullBoolInt ──────
+          - column: "events.authenticated"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "BoolInt", pointer: true }
+          - column: "sending_profiles.auth_enabled"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullBoolInt" }
+          - column: "sending_profiles.dkim_signing"
+            go_type: { import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes", package: "stypes", type: "NullBoolInt" }
+
+          # ── int64 (INTEGER columns that need 64-bit) ──────────────────────
+          - column: "settings_config.id"
+            go_type: { type: "int64" }
+          - column: "settings_security.id"
+            go_type: { type: "int64" }
+          - column: "settings_server.id"
+            go_type: { type: "int64" }
+          - column: "webauthn_credentials.sign_count"
+            go_type: { type: "int64" }
+
+          # ── Custom types ──────────────────────────────────────────────────
+          - column: "auth_challenges.methods"
+            go_type:
+              import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes"
+              package: "stypes"
+              type: "JSONStringSlice"
+          - column: "webauthn_credentials.credential_id"
+            go_type:
+              import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes"
+              package: "stypes"
+              type: "Base64Bytes"
+          - column: "webauthn_credentials.public_key"
+            go_type:
+              import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes"
+              package: "stypes"
+              type: "Base64Bytes"
+          - column: "webauthn_credentials.aaguid"
+            go_type:
+              import: "github.com/3a9f6a8896/kcaddy2/app/services/store/stypes"
+              package: "stypes"
+              type: "Base64Bytes"

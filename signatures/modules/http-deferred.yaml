@@ -1,0 +1,15 @@
+id: http-deferred
+kind: list
+target: ip
+role: blacklist
+source:
+  type: http
+  url: https://example.invalid/lists/drop.txt
+  path: ""
+  format: ip_lines
+  comment_prefix: "#"
+  separator: "\n"
+refresh:
+  interval: 24h
+  if_modified_since: true
+license: ""

@@ -1,0 +1,11 @@
+helpers:
+  filters:
+    bots:
+      type: denylist
+      kind: asn
+      list:
+        - curl
+Caddyfile:
+  import_folders:
+    - sites-enabled
+  tls: external

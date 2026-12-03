@@ -1,0 +1,9 @@
+sites:
+  - sitename: shop
+    domains: shop.example
+    encode: br
+    handle:
+      - mode: path
+        # inner comment in handle item
+        matcher: /api
+        custom_config: proxy

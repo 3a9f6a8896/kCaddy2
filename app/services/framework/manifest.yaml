@@ -1,0 +1,86 @@
+# Compile-time framework manifest (runtime). Not an external project manifest.
+framework:
+  version: "0.1.0"
+
+editions:
+  active: standard
+  available:
+    - public
+    - standard
+    - enterprise
+
+modules:
+  serve:
+    scaffold: true
+    runtime: true
+    editions: [public, standard, enterprise]
+  auth:
+    scaffold: true
+    runtime: true
+    editions: [standard, enterprise]
+  admin:
+    scaffold: true
+    runtime: true
+    editions: [standard, enterprise]
+  profile:
+    scaffold: true
+    runtime: true
+    editions: [standard, enterprise]
+  portal:
+    scaffold: false
+    runtime: true
+    editions: [standard, enterprise]
+  healthcheck:
+    scaffold: true
+    runtime: true
+    editions: [public, standard, enterprise]
+  completion:
+    scaffold: false
+    runtime: true
+    editions: [standard, enterprise]
+  build:
+    scaffold: true
+    runtime: true
+    editions: [standard, enterprise]
+  client:
+    scaffold: true
+    runtime: true
+    editions: [standard, enterprise]
+  migrate:
+    scaffold: true
+    runtime: true
+    editions: [standard, enterprise]
+  ui:
+    scaffold: false
+    runtime: false
+    editions: []
+  new:
+    scaffold: false
+    runtime: true
+    editions: [public, standard, enterprise]
+
+cli:
+  modules:
+    serve: true
+    build: true
+    client: true
+    migrate: true
+    healthcheck: true
+    completion: true
+    ui: false
+
+auth:
+  enabled: true
+  roles:
+    - name: admin
+      description: full access
+    - name: user
+      description: standard operator
+
+web:
+  enabled: true
+  menu_style: side
+
+infra:
+  postgres: optional
+  redis: optional

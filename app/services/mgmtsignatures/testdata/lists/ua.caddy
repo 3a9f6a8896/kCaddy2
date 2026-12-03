@@ -1,0 +1,3 @@
+header {args[0]} "HoneypotBadUA/1.0"
+header {args[0]} "back\\slash"
+header {args[0]} "quote\"inside"

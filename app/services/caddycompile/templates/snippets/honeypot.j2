@@ -1,0 +1,22 @@
+{{ indent }}	@hp_trigger path {{ honeypot_trigger_path }} {{ honeypot_trigger_path }}/*
+{{ indent }}	handle @hp_trigger {
+{{ indent }}		header Content-Type "text/html; charset=utf-8"
+{{ indent }}		header X-Robots-Tag noindex
+{{ indent }}		respond <<HTML
+{{ indent }}			<!doctype html><!-- kcaddy-honeypot --><html><head><meta name="robots" content="noindex"><title>Not for browsers</title></head><body><p>This address is a kCaddy honeypot. Your client has been recorded.</p></body></html>
+{{ indent }}			HTML 200
+{{ indent }}	}
+{%- if honeypot_block %}
+{{ indent }}	@sig_ip {
+{{ indent }}		import {{ honeypot_list_dir }}/ip.caddy {{ honeypot_ip_source }}
+{{ indent }}	}
+{{ indent }}	@sig_ua {
+{{ indent }}		import {{ honeypot_list_dir }}/ua.caddy {{ honeypot_ua_header }}
+{{ indent }}	}
+{{ indent }}	@sig_ja4 {
+{{ indent }}		import {{ honeypot_list_dir }}/ja4.caddy
+{{ indent }}	}
+{{ indent }}	respond @sig_ip "Forbidden" 403
+{{ indent }}	respond @sig_ua "Forbidden" 403
+{{ indent }}	respond @sig_ja4 "Forbidden" 403
+{%- endif %}

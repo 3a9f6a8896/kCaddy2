@@ -1,0 +1,5 @@
+{# error_directives.j2 — before include set: error_items (list of {status, message?, matcher?}), indent (str). #}
+{% for e in error_items -%}
+{{ indent }}error{% if e.matcher %} {{ e.matcher }}{% endif %} {{ e.status }}{% if e.message %} {{ e.message|tojson }}{% endif %}
+
+{% endfor -%}

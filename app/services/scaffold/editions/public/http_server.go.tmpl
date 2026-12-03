@@ -1,0 +1,97 @@
+// Package httpapi provides the Chi HTTP server for probes in public edition.
+package httpapi
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/3a9f6a8896/kcaddy2/app/config"
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+	"go.uber.org/zap"
+)
+
+// Server serves HTTP probes in public edition (no auth/admin/profile modules).
+type Server struct {
+	cfg    *config.Config
+	logger *zap.Logger
+	http   *http.Server
+}
+
+// New constructs a public-edition Server.
+func New(cfg *config.Config, logger *zap.Logger) *Server {
+	return &Server{cfg: cfg, logger: logger}
+}
+
+// Handler returns the HTTP handler for testing.
+func (s *Server) Handler() http.Handler {
+	return s.buildRouter()
+}
+
+// Run starts the HTTP server and blocks until context cancel or SIGINT/SIGTERM.
+func (s *Server) Run(ctx context.Context) error {
+	router := s.buildRouter()
+	s.http = &http.Server{
+		Addr:              s.cfg.Address(),
+		Handler:           router,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	errCh := make(chan error, 1)
+	go func() {
+		s.logger.Info("http server listening", zap.String("addr", s.cfg.Address()))
+		if err := s.http.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			errCh <- err
+		}
+	}()
+
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
+	defer signal.Stop(sigCh)
+
+	select {
+	case err := <-errCh:
+		return fmt.Errorf("http server: %w", err)
+	case <-sigCh:
+		s.logger.Info("shutdown signal received")
+	case <-ctx.Done():
+		s.logger.Info("context cancelled")
+	}
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := s.http.Shutdown(shutdownCtx); err != nil {
+		return fmt.Errorf("http shutdown: %w", err)
+	}
+	s.logger.Info("http server stopped")
+	return nil
+}
+
+func (s *Server) buildRouter() chi.Router {
+	r := chi.NewRouter()
+	r.Use(middleware.RequestID, middleware.RealIP, middleware.Recoverer)
+	r.Get("/livez", s.handleProbe)
+	r.Get("/healthz", s.handleProbe)
+	r.Get("/readyz", s.handleProbe)
+	return r
+}
+
+func (s *Server) handleProbe(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+}
+
+func writeJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(payload)
+}

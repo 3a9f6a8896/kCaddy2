@@ -1,0 +1,52 @@
+# sitename: golden
+
+http://golden.example.com https://golden.example.com {
+
+	route {
+		ja4 {
+			var_name ja4
+		}
+		request_header -Ja4
+		request_header -X-KCaddy-Ja4-Overridden
+		request_header -X-KCaddy-Ja4-Override-Header
+		request_header Ja4 {http.vars.ja4}
+		coraza_waf {
+			directives `
+				SecRuleEngine DetectionOnly
+				SecRequestBodyAccess Off
+				SecAuditEngine On
+				SecAuditLogType Serial
+				SecAuditLogFormat JSON
+				SecAuditLogParts ABCFHZ
+				SecAuditLog {{LOG_DIR}}/global-logger/golden.jsonl
+				SecRule REQUEST_URI "@unconditionalMatch" "id:1000,phase:1,pass,nolog"
+			`
+		}
+		@hp_trigger path /honeypot /honeypot/*
+		handle @hp_trigger {
+			header Content-Type "text/html; charset=utf-8"
+			header X-Robots-Tag noindex
+			respond <<HTML
+				<!doctype html><!-- kcaddy-honeypot --><html><head><meta name="robots" content="noindex"><title>Not for browsers</title></head><body><p>This address is a kCaddy honeypot. Your client has been recorded.</p></body></html>
+				HTML 200
+		}
+		@sig_ip {
+			import ../assets/signatures/ip.caddy remote_ip
+		}
+		@sig_ua {
+			import ../assets/signatures/ua.caddy User-Agent
+		}
+		@sig_ja4 {
+			import ../assets/signatures/ja4.caddy
+		}
+		respond @sig_ip "Forbidden" 403
+		respond @sig_ua "Forbidden" 403
+		respond @sig_ja4 "Forbidden" 403
+
+	}
+
+	import ../helpers/headers/default.caddy
+
+	import app
+
+}

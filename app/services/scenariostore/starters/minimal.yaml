@@ -1,0 +1,3 @@
+# Minimal kcaddy redirector document.
+# The smallest file that validates cleanly — add helpers, sites and tuning as you go.
+force_rebuild: false

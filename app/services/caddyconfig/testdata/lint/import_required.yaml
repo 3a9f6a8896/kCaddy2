@@ -1,0 +1,2 @@
+Caddyfile:
+  encode: gzip

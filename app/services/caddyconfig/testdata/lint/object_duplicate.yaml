@@ -1,0 +1,11 @@
+helpers:
+  headers:
+    web:
+      set:
+        - "Server: nginx"
+    web:
+      strip:
+        - Server
+Caddyfile:
+  import_folders:
+    - sites-enabled

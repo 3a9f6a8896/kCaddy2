@@ -1,0 +1,63 @@
+# Checked-in live-scenario fixture for mgmtscenario projection tests.
+# Two header profiles (zebra before alpha) prove helper arrays sort by name.
+# Sites keep document order: live (enable omitted → true), parked (enable: false).
+
+coraza:
+  crs_enabled: true
+  request_body_access: false
+  audit_log_parts: "ABCFHZ"
+  rotation:
+    max_size_mb: 100
+    keep: 7
+    retain_days: 14
+    dir_mode: "0750"
+
+fingerprints:
+  ja4h: true
+
+force_rebuild: true
+
+paths:
+  root: /etc/caddy
+  www: www
+  log: logs
+
+helpers:
+  headers:
+    zebra:
+      set:
+        - "X-Profile: zebra"
+    alpha:
+      set:
+        - "Server: nginx"
+      strip:
+        - "X-Powered-By"
+      defer: true
+  filters:
+    block_bots:
+      type: blacklist
+      kind: ua
+      list:
+        - "curl"
+  matchers:
+    hostex:
+      - host: example.localhost
+  reverse_proxy:
+    app:
+      uri: http://127.0.0.1:8080
+      matcher: "*"
+
+Caddyfile:
+  import_folders: ["sites-enabled"]
+  http:
+    http: true
+    http_port: 80
+  headers_template: alpha
+
+sites:
+  - domains: live.example
+    sitename: live
+    headers_template: alpha
+  - domains: parked.example
+    sitename: parked
+    enable: false

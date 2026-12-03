@@ -1,0 +1,13 @@
+coraza:
+  rotation:
+    keep: 0
+    max_size_mb: big
+Caddyfile:
+  import_folders:
+    - sites-enabled
+  http:
+    http_port: eighty
+    https_port: 70000
+  error:
+    - status: teapot
+    - status: 700

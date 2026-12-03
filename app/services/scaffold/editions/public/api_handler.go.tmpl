@@ -1,0 +1,78 @@
+package httpapi
+
+import (
+	"github.com/3a9f6a8896/kcaddy2/app/config"
+	api "github.com/3a9f6a8896/kcaddy2/app/contract"
+	"github.com/3a9f6a8896/kcaddy2/app/services/globallogger"
+	"github.com/3a9f6a8896/kcaddy2/app/services/mgmtdashboard"
+	"github.com/3a9f6a8896/kcaddy2/app/services/mgmtfiles"
+	"github.com/3a9f6a8896/kcaddy2/app/services/mgmtscenario"
+	"github.com/3a9f6a8896/kcaddy2/app/services/mgmtsignatures"
+)
+
+// APIHandler implements generated OpenAPI mgmt routes in the public edition.
+type APIHandler struct {
+	api.Unimplemented
+
+	cfg          *config.Config
+	globalLogger *globallogger.Service
+	mgmtFiles    *mgmtfiles.Service
+	dashboard    *mgmtdashboard.Service
+	scenarios    *mgmtscenario.Service
+	signatures   *mgmtsignatures.Service
+}
+
+// NewAPIHandler constructs the contract-first HTTP handler surface.
+func NewAPIHandler() *APIHandler {
+	return &APIHandler{
+		globalLogger: newGlobalLoggerService(),
+	}
+}
+
+// WithConfig attaches runtime config (bind gate for live mgmt logs).
+func (h *APIHandler) WithConfig(cfg *config.Config) *APIHandler {
+	if h != nil {
+		h.cfg = cfg
+	}
+	return h
+}
+
+// WithGlobalLogger injects a Global Logger service (tests).
+func (h *APIHandler) WithGlobalLogger(svc *globallogger.Service) *APIHandler {
+	if h != nil {
+		h.globalLogger = svc
+	}
+	return h
+}
+
+// WithMgmtFiles injects the mgmt file explorer service (tests).
+func (h *APIHandler) WithMgmtFiles(svc *mgmtfiles.Service) *APIHandler {
+	if h != nil {
+		h.mgmtFiles = svc
+	}
+	return h
+}
+
+// WithDashboard injects the dashboard stats aggregator (tests / wiring).
+func (h *APIHandler) WithDashboard(svc *mgmtdashboard.Service) *APIHandler {
+	if h != nil {
+		h.dashboard = svc
+	}
+	return h
+}
+
+// WithScenarios injects the live-scenario projector (tests / wiring).
+func (h *APIHandler) WithScenarios(svc *mgmtscenario.Service) *APIHandler {
+	if h != nil {
+		h.scenarios = svc
+	}
+	return h
+}
+
+// WithSignatures injects the signatures catalog service (tests / wiring).
+func (h *APIHandler) WithSignatures(svc *mgmtsignatures.Service) *APIHandler {
+	if h != nil {
+		h.signatures = svc
+	}
+	return h
+}

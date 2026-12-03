@@ -1,0 +1,89 @@
+{# site.j2 - Master site template. Forced JA4 then coraza_waf uses global_logger_sitename (never group safe_name). #}
+{% if site.sitename %}# sitename: {{ site.sitename }}
+{% endif -%}
+{# Address line: build_site_addrs Global replaces Jinja namespace() mutation. #}
+{% with addrs=build_site_addrs(site, domains) %}
+{% if addrs %}
+{{ addrs|join:" " }} {
+{% else %}
+{{ domains.0|default:"default" }} {
+{% endif %}
+{% endwith %}
+{% if site.handle %}
+{# Handle-mode sites: keep headers + handle blocks inside the JA4+coraza route so SecAuditLog sees RP traffic (logger oracle). #}
+{% include "snippets/coraza_inject.j2" with indent=tab leave_open=true %}
+{% include "block_directives.j2" with indent=tab|add:tab -%}
+{% if site.encode %}
+{{ tab|add:tab }}encode{% if site.encode %} {{ site.encode }}{% endif %}
+{% endif -%}
+{% for r in block.rewrites %}
+{{ tab|add:tab }}rewrite {{ r.matcher|default:"*" }} {{ r.rewrite_to }}
+{% endfor -%}
+{% if site.error %}
+{% include "snippets/error_directives.j2" with error_items=site.error indent=tab|add:tab %}
+{% endif -%}
+{% if site.response_body or site.response_code %}
+{{ tab|add:tab }}respond{% if block.response_matcher %} {{ block.response_matcher }}{% endif %} "{{ site.response_body|default:"OK" }}" {{ site.response_code|default:200 }}
+{% endif -%}
+{% if site.log %}
+{% include "snippets/log_block.j2" with log=site.log outer_prefix=tab|add:tab log_prefix=tab|add:tab|add:tab log_indent=2 %}
+{% endif -%}
+{%- if site.reverse_proxy_template %}
+{{ tab|add:tab }}import {{ site.reverse_proxy_template|trim }}
+{%- endif %}
+{% if site.root and site.root.path %}
+{{ tab|add:tab }}root {{ site.root.matcher|default:"*" }} {{ site.root.path }}
+{% if site.root.custom_config %}
+{{ site.root.custom_config|indent:2 }}
+{% endif -%}
+{% if site.root.file_server %}
+{{ tab|add:tab }}file_server
+{% endif -%}
+{% if site.root.error %}
+{% include "snippets/error_directives.j2" with error_items=site.root.error indent=tab|add:tab %}
+{% endif -%}
+{% endif -%}
+{% include "snippets/handle_blocks.j2" with handles=site.handle indent=tab|add:tab %}
+{% if site.custom_config %}
+{{ site.custom_config|indent:1 }}
+{% endif %}
+{{ tab }}}
+{% else %}
+{% include "snippets/coraza_inject.j2" with indent=tab %}
+{% include "block_directives.j2" -%}
+{% if site.encode %}
+	encode{% if site.encode %} {{ site.encode }}{% endif %}
+{% endif -%}
+{% for r in block.rewrites %}
+	rewrite {{ r.matcher|default:"*" }} {{ r.rewrite_to }}
+{% endfor -%}
+{% if site.error %}
+{% include "snippets/error_directives.j2" with error_items=site.error indent=tab %}
+{% endif -%}
+{% if site.response_body or site.response_code %}
+	respond{% if block.response_matcher %} {{ block.response_matcher }}{% endif %} "{{ site.response_body|default:"OK" }}" {{ site.response_code|default:200 }}
+{% endif -%}
+{% if site.log %}
+{% include "snippets/log_block.j2" with log=site.log outer_prefix=tab log_prefix=tab|add:tab log_indent=2 %}
+{% endif -%}
+{%- if site.reverse_proxy_template %}
+	import {{ site.reverse_proxy_template|trim }}
+{%- endif %}
+{% if site.root and site.root.path %}
+	root {{ site.root.matcher|default:"*" }} {{ site.root.path }}
+{% if site.root.custom_config %}
+{{ site.root.custom_config|indent:1 }}
+{% endif -%}
+{% if site.root.file_server %}
+	file_server
+{% endif -%}
+{% if site.root.error %}
+{% include "snippets/error_directives.j2" with error_items=site.root.error indent=tab %}
+{% endif -%}
+{% endif -%}
+{% include "snippets/handle_blocks.j2" with handles=site.handle %}
+{% if site.custom_config %}
+{{ site.custom_config|indent:1 }}
+{% endif %}
+{% endif %}
+}

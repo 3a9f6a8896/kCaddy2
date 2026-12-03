@@ -1,0 +1,20 @@
+helpers:
+  filters:
+    nolist:
+      type: blacklist
+      kind: ua
+    uasource:
+      type: blacklist
+      kind: ua
+      list:
+        - curl
+      source: remote_ip
+    badsource:
+      type: whitelist
+      kind: ip
+      list:
+        - 10.0.0.0/8
+      source: forwarded
+Caddyfile:
+  import_folders:
+    - sites-enabled

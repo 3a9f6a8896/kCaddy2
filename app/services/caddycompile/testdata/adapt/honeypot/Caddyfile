@@ -1,0 +1,23 @@
+{
+	admin off
+	auto_https off
+}
+:8099 {
+	@sig_ip {
+		import assets/signatures/ip.caddy remote_ip
+	}
+	@sig_ua {
+		import assets/signatures/ua.caddy User-Agent
+	}
+	@sig_ja4 {
+		import assets/signatures/ja4.caddy
+	}
+	@empty {
+		import assets/signatures/empty.caddy remote_ip
+	}
+	respond @sig_ip "Forbidden" 403
+	respond @sig_ua "Forbidden" 403
+	respond @sig_ja4 "Forbidden" 403
+	respond @empty "never" 500
+	respond "OK" 200
+}

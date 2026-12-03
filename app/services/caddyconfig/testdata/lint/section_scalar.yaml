@@ -1,0 +1,8 @@
+paths: /etc/caddy
+helpers:
+  headers: none
+  filters: none
+  matchers: none
+  reverse_proxy: none
+Caddyfile: main
+sites: none

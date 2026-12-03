@@ -1,0 +1,1095 @@
+# FOR_E2E_ONLY — do not copy to production seed
+Caddyfile:
+    headers_template: default
+    http:
+        http: true
+        http_port: 80
+    import_folders:
+        - sites-enabled
+coraza:
+    audit_log_parts: ABCFHZ
+    crs_enabled: false
+    request_body_access: false
+    rotation:
+        dir_mode: "0750"
+        keep: 7
+        max_size_mb: 100
+        retain_days: 14
+helpers:
+    filters:
+        block_suite_bots:
+            kind: ua
+            list:
+                - BadBotE2E/1.0
+            type: blacklist
+    headers:
+        alt:
+            defer: true
+            set:
+                - 'Server: kcaddy-e2e-alt'
+                - 'X-E2E-Hdr: alt'
+            strip:
+                - X-Powered-By
+        default:
+            defer: true
+            set:
+                - 'Server: nginx'
+            strip:
+                - X-Powered-By
+    matchers:
+        method_get:
+            - method: GET
+        path_api:
+            - path: /api/*
+        path_health:
+            - path: /healthz
+        status_5xx:
+            - status: 5xx
+        status_502:
+            - status: "502"
+    reverse_proxy:
+        echo_basic_rp:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_client_ip_trusted:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_edge_tls:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_filters:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_groups:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_handle_response:
+            handle_response:
+                - error:
+                    message: remapped-5xx
+                    status: 599
+                  matcher: '@status_5xx'
+            matcher: '*'
+            matchers_templates:
+                - status_5xx
+            uri: http://echo:8080
+        echo_handles:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_headers:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_honeypot:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_honeypot_block_all:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_honeypot_observe:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_honeypot_per_site_ua:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_honeypot_trigger_variants:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_host_override:
+            header_up:
+                set:
+                    - 'Host: other.echo'
+            matcher: '*'
+            uri: http://echo:8080
+        echo_ja4_upstream:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_matchers:
+            matcher: /api/*
+            uri: http://echo:8080
+        echo_multi_domain:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_signal_combo:
+            matcher: '*'
+            uri: http://echo:8080
+        echo_tls_upstream:
+            matcher: '*'
+            transport:
+                mode: http
+                tls_insecure_skip_verify: true
+            uri: https://echo:8443
+        echo_wildcard:
+            matcher: '*'
+            uri: http://echo:8080
+honeypot:
+    ip_source: remote_ip
+    mode: block
+    retain_days: 30
+    sites: all
+    trigger_path: /honeypot
+    ua_header: User-Agent
+paths:
+    log: logs
+    root: /etc/caddy
+    www: www
+sites:
+    - domains: ebasic_rp-01.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_01
+    - domains: ebasic_rp-02.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_02
+    - domains: ebasic_rp-03.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_03
+    - domains: ebasic_rp-04.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_04
+    - domains: ebasic_rp-05.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_05
+    - domains: ebasic_rp-06.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_06
+    - domains: ebasic_rp-07.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_07
+    - domains: ebasic_rp-08.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_08
+    - domains: ebasic_rp-09.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_09
+    - domains: ebasic_rp-10.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_10
+    - domains: ebasic_rp-11.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_11
+    - domains: ebasic_rp-12.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_12
+    - domains: ebasic_rp-13.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_13
+    - domains: ebasic_rp-14.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_14
+    - domains: ebasic_rp-15.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_15
+    - domains: ebasic_rp-16.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_16
+    - domains: ebasic_rp-17.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_17
+    - domains: ebasic_rp-18.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_18
+    - domains: ebasic_rp-19.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_19
+    - domains: ebasic_rp-20.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_20
+    - domains: ebasic_rp-21.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_21
+    - domains: ebasic_rp-22.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_22
+    - domains: ebasic_rp-23.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_23
+    - domains: ebasic_rp-24.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_24
+    - domains: ebasic_rp-25.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_25
+    - domains: ebasic_rp-26.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_26
+    - domains: ebasic_rp-27.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_27
+    - domains: ebasic_rp-28.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_28
+    - domains: ebasic_rp-29.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_29
+    - domains: ebasic_rp-30.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_30
+    - domains: ebasic_rp-31.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_31
+    - domains: ebasic_rp-32.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_32
+    - domains: ebasic_rp-33.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_33
+    - domains: ebasic_rp-34.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_34
+    - domains: ebasic_rp-35.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_35
+    - domains: ebasic_rp-36.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_36
+    - domains: ebasic_rp-37.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_37
+    - domains: ebasic_rp-38.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_38
+    - domains: ebasic_rp-39.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_39
+    - domains: ebasic_rp-40.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_40
+    - domains: ebasic_rp-41.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_41
+    - domains: ebasic_rp-42.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_42
+    - domains: ebasic_rp-43.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_43
+    - domains: ebasic_rp-44.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_44
+    - domains: ebasic_rp-45.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_45
+    - domains: ebasic_rp-46.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_46
+    - domains: ebasic_rp-47.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_47
+    - domains: ebasic_rp-48.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_48
+    - domains: ebasic_rp-49.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_49
+    - domains: ebasic_rp-50.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_50
+    - domains: ebasic_rp-51.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_51
+    - domains: ebasic_rp-52.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_52
+    - domains: ebasic_rp-53.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_53
+    - domains: ebasic_rp-54.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_54
+    - domains: ebasic_rp-55.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_55
+    - domains: ebasic_rp-56.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_56
+    - domains: ebasic_rp-57.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_57
+    - domains: ebasic_rp-58.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_58
+    - domains: ebasic_rp-59.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_59
+    - domains: ebasic_rp-60.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_60
+    - domains: ebasic_rp-61.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_61
+    - domains: ebasic_rp-62.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_62
+    - domains: ebasic_rp-63.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_63
+    - domains: ebasic_rp-64.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_64
+    - domains: ebasic_rp-65.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_65
+    - domains: ebasic_rp-66.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_66
+    - domains: ebasic_rp-67.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_67
+    - domains: ebasic_rp-68.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_68
+    - domains: ebasic_rp-69.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_69
+    - domains: ebasic_rp-70.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_70
+    - domains: ebasic_rp-71.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_71
+    - domains: ebasic_rp-72.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_72
+    - domains: ebasic_rp-73.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_73
+    - domains: ebasic_rp-74.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_74
+    - domains: ebasic_rp-75.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_75
+    - domains: ebasic_rp-76.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_76
+    - domains: ebasic_rp-77.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_77
+    - domains: ebasic_rp-78.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_78
+    - domains: ebasic_rp-79.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_79
+    - domains: ebasic_rp-80.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_80
+    - domains: ebasic_rp-81.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_81
+    - domains: ebasic_rp-82.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_82
+    - domains: ebasic_rp-83.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_83
+    - domains: ebasic_rp-84.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_84
+    - domains: ebasic_rp-85.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_basic_rp
+      sitename: ebasic_rp_85
+    - domains: eclient_ip_trusted-01.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_client_ip_trusted
+      sitename: eclient_ip_trusted_01
+    - domains: eclient_ip_trusted-02.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_client_ip_trusted
+      sitename: eclient_ip_trusted_02
+    - domains: eedge_tls-01.edge.localhost
+      headers_template: default
+      http:
+        http: true
+        http_port: 80
+        https: true
+        https_port: 443
+      reverse_proxy_template: echo_edge_tls
+      sitename: eedge_tls_01
+      tls: internal
+    - domains: eedge_tls-02.edge.localhost
+      headers_template: default
+      http:
+        http: true
+        http_port: 80
+        https: true
+        https_port: 443
+      reverse_proxy_template: echo_edge_tls
+      sitename: eedge_tls_02
+      tls: internal
+    - domains: eedge_tls-03.edge.localhost
+      headers_template: default
+      http:
+        http: true
+        http_port: 80
+        https: true
+        https_port: 443
+      reverse_proxy_template: echo_edge_tls
+      sitename: eedge_tls_03
+      tls: internal
+    - domains: eerrors_respond-01.edge.localhost
+      headers_template: default
+      respond:
+        body: suite-error-path
+        code: 503
+      sitename: eerrors_respond_01
+    - domains: eerrors_respond-02.edge.localhost
+      headers_template: default
+      respond:
+        body: suite-error-path
+        code: 503
+      sitename: eerrors_respond_02
+    - domains: eerrors_respond-03.edge.localhost
+      headers_template: default
+      respond:
+        body: suite-error-path
+        code: 503
+      sitename: eerrors_respond_03
+    - domains: eerrors_respond-04.edge.localhost
+      headers_template: default
+      respond:
+        body: suite-error-path
+        code: 503
+      sitename: eerrors_respond_04
+    - domains: eerrors_respond-05.edge.localhost
+      headers_template: default
+      respond:
+        body: suite-error-path
+        code: 503
+      sitename: eerrors_respond_05
+    - domains: eerrors_respond-06.edge.localhost
+      headers_template: default
+      respond:
+        body: suite-error-path
+        code: 503
+      sitename: eerrors_respond_06
+    - domains: eerrors_respond-07.edge.localhost
+      headers_template: default
+      respond:
+        body: suite-error-path
+        code: 503
+      sitename: eerrors_respond_07
+    - domains: eerrors_respond-08.edge.localhost
+      headers_template: default
+      respond:
+        body: suite-error-path
+        code: 503
+      sitename: eerrors_respond_08
+    - domains: efilters-01.edge.localhost
+      filters_templates:
+        - block_suite_bots
+      headers_template: default
+      reverse_proxy_template: echo_filters
+      sitename: efilters_01
+    - domains: efilters-02.edge.localhost
+      filters_templates:
+        - block_suite_bots
+      headers_template: default
+      reverse_proxy_template: echo_filters
+      sitename: efilters_02
+    - domains: efilters-03.edge.localhost
+      filters_templates:
+        - block_suite_bots
+      headers_template: default
+      reverse_proxy_template: echo_filters
+      sitename: efilters_03
+    - domains: efilters-04.edge.localhost
+      filters_templates:
+        - block_suite_bots
+      headers_template: default
+      reverse_proxy_template: echo_filters
+      sitename: efilters_04
+    - domains: efilters-05.edge.localhost
+      filters_templates:
+        - block_suite_bots
+      headers_template: default
+      reverse_proxy_template: echo_filters
+      sitename: efilters_05
+    - domains: efilters-06.edge.localhost
+      filters_templates:
+        - block_suite_bots
+      headers_template: default
+      reverse_proxy_template: echo_filters
+      sitename: efilters_06
+    - domains: efilters-07.edge.localhost
+      filters_templates:
+        - block_suite_bots
+      headers_template: default
+      reverse_proxy_template: echo_filters
+      sitename: efilters_07
+    - domains: efilters-08.edge.localhost
+      filters_templates:
+        - block_suite_bots
+      headers_template: default
+      reverse_proxy_template: echo_filters
+      sitename: efilters_08
+    - domains: efilters-09.edge.localhost
+      filters_templates:
+        - block_suite_bots
+      headers_template: default
+      reverse_proxy_template: echo_filters
+      sitename: efilters_09
+    - domains: efilters-10.edge.localhost
+      filters_templates:
+        - block_suite_bots
+      headers_template: default
+      reverse_proxy_template: echo_filters
+      sitename: efilters_10
+    - domains: egroups-01.edge.localhost
+      group: e2e_g_a
+      headers_template: default
+      reverse_proxy_template: echo_groups
+      sitename: egroups_01
+    - domains: egroups-02.edge.localhost
+      group: e2e_g_a
+      headers_template: default
+      reverse_proxy_template: echo_groups
+      sitename: egroups_02
+    - domains: egroups-03.edge.localhost
+      group: e2e_g_a
+      headers_template: default
+      reverse_proxy_template: echo_groups
+      sitename: egroups_03
+    - domains: egroups-04.edge.localhost
+      group: e2e_g_a
+      headers_template: default
+      reverse_proxy_template: echo_groups
+      sitename: egroups_04
+    - domains: egroups-05.edge.localhost
+      group: e2e_g_a
+      headers_template: default
+      reverse_proxy_template: echo_groups
+      sitename: egroups_05
+    - domains: ehandle_response-01.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_handle_response
+      sitename: ehandle_response_01
+    - domains: ehandle_response-02.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_handle_response
+      sitename: ehandle_response_02
+    - domains: ehandle_response-03.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_handle_response
+      sitename: ehandle_response_03
+    - domains: ehandle_response-04.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_handle_response
+      sitename: ehandle_response_04
+    - domains: ehandle_response-05.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_handle_response
+      sitename: ehandle_response_05
+    - domains: ehandle_response-06.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_handle_response
+      sitename: ehandle_response_06
+    - domains: ehandle_response-07.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_handle_response
+      sitename: ehandle_response_07
+    - domains: ehandle_response-08.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_handle_response
+      sitename: ehandle_response_08
+    - domains: ehandle_response-09.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_handle_response
+      sitename: ehandle_response_09
+    - domains: ehandle_response-10.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_handle_response
+      sitename: ehandle_response_10
+    - domains: ehandles-01.edge.localhost
+      handle:
+        - matcher: /special*
+          mode: none
+          respond:
+            body: handle-hit
+            code: 200
+        - matcher: '*'
+          mode: none
+          reverse_proxy_template: echo_handles
+      headers_template: default
+      sitename: ehandles_01
+    - domains: ehandles-02.edge.localhost
+      handle:
+        - matcher: /special*
+          mode: none
+          respond:
+            body: handle-hit
+            code: 200
+        - matcher: '*'
+          mode: none
+          reverse_proxy_template: echo_handles
+      headers_template: default
+      sitename: ehandles_02
+    - domains: ehandles-03.edge.localhost
+      handle:
+        - matcher: /special*
+          mode: none
+          respond:
+            body: handle-hit
+            code: 200
+        - matcher: '*'
+          mode: none
+          reverse_proxy_template: echo_handles
+      headers_template: default
+      sitename: ehandles_03
+    - domains: ehandles-04.edge.localhost
+      handle:
+        - matcher: /special*
+          mode: none
+          respond:
+            body: handle-hit
+            code: 200
+        - matcher: '*'
+          mode: none
+          reverse_proxy_template: echo_handles
+      headers_template: default
+      sitename: ehandles_04
+    - domains: ehandles-05.edge.localhost
+      handle:
+        - matcher: /special*
+          mode: none
+          respond:
+            body: handle-hit
+            code: 200
+        - matcher: '*'
+          mode: none
+          reverse_proxy_template: echo_handles
+      headers_template: default
+      sitename: ehandles_05
+    - domains: ehandles-06.edge.localhost
+      handle:
+        - matcher: /special*
+          mode: none
+          respond:
+            body: handle-hit
+            code: 200
+        - matcher: '*'
+          mode: none
+          reverse_proxy_template: echo_handles
+      headers_template: default
+      sitename: ehandles_06
+    - domains: ehandles-07.edge.localhost
+      handle:
+        - matcher: /special*
+          mode: none
+          respond:
+            body: handle-hit
+            code: 200
+        - matcher: '*'
+          mode: none
+          reverse_proxy_template: echo_handles
+      headers_template: default
+      sitename: ehandles_07
+    - domains: ehandles-08.edge.localhost
+      handle:
+        - matcher: /special*
+          mode: none
+          respond:
+            body: handle-hit
+            code: 200
+        - matcher: '*'
+          mode: none
+          reverse_proxy_template: echo_handles
+      headers_template: default
+      sitename: ehandles_08
+    - domains: ehandles-09.edge.localhost
+      handle:
+        - matcher: /special*
+          mode: none
+          respond:
+            body: handle-hit
+            code: 200
+        - matcher: '*'
+          mode: none
+          reverse_proxy_template: echo_handles
+      headers_template: default
+      sitename: ehandles_09
+    - domains: ehandles-10.edge.localhost
+      handle:
+        - matcher: /special*
+          mode: none
+          respond:
+            body: handle-hit
+            code: 200
+        - matcher: '*'
+          mode: none
+          reverse_proxy_template: echo_handles
+      headers_template: default
+      sitename: ehandles_10
+    - domains: eheaders-01.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_headers
+      sitename: eheaders_01
+    - domains: eheaders-02.edge.localhost
+      headers_template: alt
+      reverse_proxy_template: echo_headers
+      sitename: eheaders_02
+    - domains: eheaders-03.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_headers
+      sitename: eheaders_03
+    - domains: eheaders-04.edge.localhost
+      headers_template: alt
+      reverse_proxy_template: echo_headers
+      sitename: eheaders_04
+    - domains: eheaders-05.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_headers
+      sitename: eheaders_05
+    - domains: eheaders-06.edge.localhost
+      headers_template: alt
+      reverse_proxy_template: echo_headers
+      sitename: eheaders_06
+    - domains: eheaders-07.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_headers
+      sitename: eheaders_07
+    - domains: eheaders-08.edge.localhost
+      headers_template: alt
+      reverse_proxy_template: echo_headers
+      sitename: eheaders_08
+    - domains: eheaders-09.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_headers
+      sitename: eheaders_09
+    - domains: eheaders-10.edge.localhost
+      headers_template: alt
+      reverse_proxy_template: echo_headers
+      sitename: eheaders_10
+    - domains: ehoneypot-01.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_honeypot
+      sitename: ehoneypot_01
+    - domains: ehoneypot-02.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_honeypot
+      sitename: ehoneypot_02
+    - domains: ehoneypot-03.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_honeypot
+      sitename: ehoneypot_03
+    - domains: ehoneypot-04.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_honeypot
+      sitename: ehoneypot_04
+    - domains: ehoneypot-05.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_honeypot
+      sitename: ehoneypot_05
+    - domains: ehoneypot-06.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_honeypot
+      sitename: ehoneypot_06
+    - domains: ehoneypot_block_all-01.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_honeypot_block_all
+      sitename: ehoneypot_block_all_01
+    - domains: ehoneypot_block_all-02.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_honeypot_block_all
+      sitename: ehoneypot_block_all_02
+    - domains: ehoneypot_observe-01.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_honeypot_observe
+      sitename: ehoneypot_observe_01
+    - domains: ehoneypot_observe-02.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_honeypot_observe
+      sitename: ehoneypot_observe_02
+    - domains: ehoneypot_per_site_ua-01.edge.localhost
+      headers_template: default
+      honeypot:
+        ua_header: X-E2E-Honeypot-UA-A
+      reverse_proxy_template: echo_honeypot_per_site_ua
+      sitename: ehoneypot_per_site_ua_01
+    - domains: ehoneypot_per_site_ua-02.edge.localhost
+      headers_template: default
+      honeypot:
+        ua_header: X-E2E-Honeypot-UA-B
+      reverse_proxy_template: echo_honeypot_per_site_ua
+      sitename: ehoneypot_per_site_ua_02
+    - domains: ehoneypot_trigger_variants-01.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_honeypot_trigger_variants
+      sitename: ehoneypot_trigger_variants_01
+    - domains: ehoneypot_trigger_variants-02.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_honeypot_trigger_variants
+      sitename: ehoneypot_trigger_variants_02
+    - domains: ehost_override-01.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_host_override
+      sitename: ehost_override_01
+    - domains: ehost_override-02.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_host_override
+      sitename: ehost_override_02
+    - domains: ehost_override-03.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_host_override
+      sitename: ehost_override_03
+    - domains: ehost_override-04.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_host_override
+      sitename: ehost_override_04
+    - domains: ehost_override-05.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_host_override
+      sitename: ehost_override_05
+    - domains: ehost_override-06.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_host_override
+      sitename: ehost_override_06
+    - domains: ehost_override-07.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_host_override
+      sitename: ehost_override_07
+    - domains: ehost_override-08.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_host_override
+      sitename: ehost_override_08
+    - domains: ehost_override-09.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_host_override
+      sitename: ehost_override_09
+    - domains: ehost_override-10.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_host_override
+      sitename: ehost_override_10
+    - domains: eja4_upstream-01.edge.localhost
+      headers_template: default
+      ja4_upstream_header: X-Edge-Ja4
+      reverse_proxy_template: echo_ja4_upstream
+      sitename: eja4_upstream_01
+    - domains: eja4_upstream-02.edge.localhost
+      headers_template: default
+      ja4_upstream_header: X-Edge-Ja4
+      reverse_proxy_template: echo_ja4_upstream
+      sitename: eja4_upstream_02
+    - domains: eja4_upstream-03.edge.localhost
+      headers_template: default
+      ja4_upstream_header: X-Edge-Ja4
+      reverse_proxy_template: echo_ja4_upstream
+      sitename: eja4_upstream_03
+    - domains: ematchers-01.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_01
+    - domains: ematchers-02.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_02
+    - domains: ematchers-03.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_03
+    - domains: ematchers-04.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_04
+    - domains: ematchers-05.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_05
+    - domains: ematchers-06.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_06
+    - domains: ematchers-07.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_07
+    - domains: ematchers-08.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_08
+    - domains: ematchers-09.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_09
+    - domains: ematchers-10.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_10
+    - domains: ematchers-11.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_11
+    - domains: ematchers-12.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_12
+    - domains: ematchers-13.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_13
+    - domains: ematchers-14.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_14
+    - domains: ematchers-15.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_matchers
+      sitename: ematchers_15
+    - domains:
+        - emulti_domain-01a.edge.localhost
+        - emulti_domain-01b.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_multi_domain
+      sitename: emulti_domain_01
+    - domains:
+        - emulti_domain-02a.edge.localhost
+        - emulti_domain-02b.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_multi_domain
+      sitename: emulti_domain_02
+    - domains:
+        - emulti_domain-03a.edge.localhost
+        - emulti_domain-03b.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_multi_domain
+      sitename: emulti_domain_03
+    - domains:
+        - emulti_domain-04a.edge.localhost
+        - emulti_domain-04b.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_multi_domain
+      sitename: emulti_domain_04
+    - domains:
+        - emulti_domain-05a.edge.localhost
+        - emulti_domain-05b.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_multi_domain
+      sitename: emulti_domain_05
+    - domains: esignal_combo-01.edge.localhost
+      headers_template: default
+      ja4_upstream_header: X-Edge-Ja4
+      reverse_proxy_template: echo_signal_combo
+      sitename: esignal_combo_01
+    - domains: esignal_combo-02.edge.localhost
+      headers_template: default
+      ja4_upstream_header: X-Edge-Ja4
+      reverse_proxy_template: echo_signal_combo
+      sitename: esignal_combo_02
+    - domains: estatic_www-01.edge.localhost
+      headers_template: default
+      respond:
+        body: static-www-schema-gap
+        code: 501
+      sitename: estatic_www_01
+    - domains: etls_upstream-01.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_tls_upstream
+      sitename: etls_upstream_01
+    - domains: etls_upstream-02.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_tls_upstream
+      sitename: etls_upstream_02
+    - domains: etls_upstream-03.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_tls_upstream
+      sitename: etls_upstream_03
+    - domains: etls_upstream-04.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_tls_upstream
+      sitename: etls_upstream_04
+    - domains: etls_upstream-05.edge.localhost
+      headers_template: default
+      reverse_proxy_template: echo_tls_upstream
+      sitename: etls_upstream_05
+    - domains: '*.ewildcard-01.edge.localhost'
+      headers_template: default
+      reverse_proxy_template: echo_wildcard
+      sitename: ewildcard_01
+    - domains: '*.ewildcard-02.edge.localhost'
+      headers_template: default
+      reverse_proxy_template: echo_wildcard
+      sitename: ewildcard_02

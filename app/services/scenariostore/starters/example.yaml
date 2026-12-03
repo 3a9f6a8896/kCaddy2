@@ -1,0 +1,9 @@
+# Example kcaddy redirector document.
+# Derived from the redirector sample documented in config/kcaddy.yaml.example:
+# enable JA4H and forward the CDN-supplied JA4 fingerprint header on one site.
+fingerprints:
+  ja4h: true
+sites:
+  - domains: app.example.com
+    sitename: app.example.com
+    ja4_upstream_header: CloudFront-Viewer-JA4-Fingerprint

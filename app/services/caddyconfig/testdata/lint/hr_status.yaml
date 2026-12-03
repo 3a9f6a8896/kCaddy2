@@ -1,0 +1,16 @@
+helpers:
+  matchers:
+    upstream_down:
+      - status: 5xx
+  reverse_proxy:
+    app:
+      uri: http://app:8080
+      matchers_templates:
+        - upstream_down
+      handle_response:
+        matcher: "@upstream_down"
+        error:
+          status: 700
+Caddyfile:
+  import_folders:
+    - sites-enabled

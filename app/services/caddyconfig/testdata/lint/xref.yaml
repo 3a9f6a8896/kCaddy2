@@ -1,0 +1,12 @@
+Caddyfile:
+  import_folders:
+    - sites-enabled
+  headers_template: missing_headers
+  filters_templates:
+    - missing_filter
+sites:
+  - sitename: shop
+    domains: shop.example
+    matchers_templates:
+      - missing_matcher
+    reverse_proxy_template: missing_rpx

@@ -1,0 +1,177 @@
+# Release pipeline (public): tag v* (or manual dispatch for an existing tag) ->
+# package the pre-built Console SPA committed under app/interfaces/http/webui/dist ->
+# native linux amd64/arm64 builds via GoReleaser -> publish with gh CLI.
+# No frontend toolchain and no secrets are needed. Optional: environment `release`,
+# repo variable ARM64_RUNNER.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to release (vX.Y.Z or vX.Y.Z-rc.1)"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  GORELEASER_VERSION: "2.20.3"
+  GORELEASER_SHA256_AMD64: "a36d5d7d07a5e538e052cef2a9f93f1cd4af493cf5a3712b9177c1ebe360f0e7"
+  GORELEASER_SHA256_ARM64: "cfce0afc7bcc14447df211cc10c0012cfc395646070bcf23e840b16cbce6d204"
+
+jobs:
+  meta:
+    name: validate tag
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - id: v
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -eu
+          if [ "$EVENT" = "workflow_dispatch" ]; then tag="$INPUT_TAG"; else tag="$REF_NAME"; fi
+          if ! printf '%s' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$'; then
+            echo "::error::tag is not vX.Y.Z[-prerelease]"
+            exit 1
+          fi
+          pre=false
+          case "$tag" in *-*) pre=true ;; esac
+          {
+            echo "tag=$tag"
+            echo "version=${tag#v}"
+            echo "prerelease=$pre"
+          } >> "$GITHUB_OUTPUT"
+
+  webui:
+    name: webui (package committed SPA)
+    needs: meta
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ needs.meta.outputs.tag }}
+          persist-credentials: false
+      - name: Package SPA
+        run: |
+          set -eu
+          dist=app/interfaces/http/webui/dist
+          test -f "$dist/index.html"
+          tar -C "$dist" -czf "webui-dist_${VERSION}.tar.gz" .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: webui-dist
+          path: webui-dist_${{ needs.meta.outputs.version }}.tar.gz
+          if-no-files-found: error
+
+  build:
+    name: build (${{ matrix.arch }})
+    needs: [meta, webui]
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ${{ vars.ARM64_RUNNER || 'ubuntu-24.04-arm' }}
+    env:
+      TAG: ${{ needs.meta.outputs.tag }}
+      VERSION: ${{ needs.meta.outputs.version }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ needs.meta.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Install GoReleaser (pinned, checksum verified)
+        run: |
+          set -eu
+          case "$ARCH" in
+            amd64) asset=goreleaser_Linux_x86_64.tar.gz; sum="$GORELEASER_SHA256_AMD64" ;;
+            arm64) asset=goreleaser_Linux_arm64.tar.gz;  sum="$GORELEASER_SHA256_ARM64" ;;
+          esac
+          d="$RUNNER_TEMP/goreleaser"
+          mkdir -p "$d"
+          curl -sSfL -o "$d/$asset" "https://github.com/goreleaser/goreleaser/releases/download/v${GORELEASER_VERSION}/$asset"
+          echo "$sum  $d/$asset" | sha256sum -c -
+          tar -xzf "$d/$asset" -C "$d" goreleaser
+          echo "$d" >> "$GITHUB_PATH"
+      - name: GoReleaser (single target, no publish)
+        env:
+          GORELEASER_CURRENT_TAG: ${{ needs.meta.outputs.tag }}
+        run: goreleaser release --single-target --skip=publish --clean
+      - name: Verify archive name
+        run: test -f "dist/kcaddy_${VERSION}_linux_${ARCH}.tar.gz"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kcaddy-${{ matrix.arch }}
+          path: |
+            dist/kcaddy_${{ needs.meta.outputs.version }}_linux_${{ matrix.arch }}.tar.gz
+            dist/CHANGELOG.md
+          if-no-files-found: error
+
+  publish:
+    name: publish
+    needs: [meta, build]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.meta.outputs.tag }}
+      VERSION: ${{ needs.meta.outputs.version }}
+      PRERELEASE: ${{ needs.meta.outputs.prerelease }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # gh needs no checkout when GH_REPO is set; the repo is not checked out here.
+      - uses: actions/download-artifact@v8
+        with:
+          path: art
+      - name: Assemble assets and checksums.txt
+        run: |
+          set -eu
+          mkdir out
+          cp "art/kcaddy-amd64/kcaddy_${VERSION}_linux_amd64.tar.gz" out/
+          cp "art/kcaddy-arm64/kcaddy_${VERSION}_linux_arm64.tar.gz" out/
+          cp "art/webui-dist/webui-dist_${VERSION}.tar.gz" out/
+          cp art/kcaddy-amd64/CHANGELOG.md "$RUNNER_TEMP/CHANGELOG.md"
+          (cd out && sha256sum kcaddy_*.tar.gz webui-dist_*.tar.gz | LC_ALL=C sort -k2 > checksums.txt)
+          (cd out && sha256sum -c checksums.txt)
+          test "$(wc -l < out/checksums.txt)" -eq 3
+      - name: Create release (never overwrites)
+        run: |
+          set -eu
+          flags=""
+          if [ "$PRERELEASE" = "true" ]; then flags="--prerelease"; fi
+          # shellcheck disable=SC2086
+          gh release create "$TAG" $flags --verify-tag --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/CHANGELOG.md" \
+            out/kcaddy_"${VERSION}"_linux_amd64.tar.gz \
+            out/kcaddy_"${VERSION}"_linux_arm64.tar.gz \
+            out/webui-dist_"${VERSION}".tar.gz \
+            out/checksums.txt

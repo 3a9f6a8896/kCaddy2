@@ -1,0 +1,43 @@
+# Default runtime configuration for kCaddy2.
+# Copy to kcaddy.yaml or config/kcaddy.yaml, or let `kcaddy serve` generate it.
+# Secrets belong in .env — never in this file.
+#
+# Keep in sync with app/config/default.yaml (embedded GenerateDefault source).
+
+# auth_mode is required (fail-closed) for product binaries. "team"
+# keeps the full stack (WebAuthn/TOTP, dev seed data on serve); "solo" skips
+# SeedDevAccounts, forces a password change on the generated admin password,
+# and removes WebAuthn/TOTP routes entirely (404 if hit).
+auth_mode: team
+
+server:
+  host: "127.0.0.1"
+  port: 7770
+  transport: "http"
+  ssl_mode: "none"
+  global_rps: 500
+
+security:
+  lockout_threshold: 5
+  rate_limit_rps: 100
+  password_policy:
+    min_length: 12
+    min_character_classes: 3
+    min_strength_score: 3
+
+log:
+  level: info
+
+observability:
+  metrics:
+    enabled: true
+    path: "/metrics"
+
+database:
+  # url: ""              # Set via DATABASE_URL env; empty = in-memory mode (deprecated)
+  max_conns: 10
+  migrate_on_start: true
+
+portal:
+  bind: "127.0.0.1:9080"
+  allow_public_bind: false

@@ -1,0 +1,14 @@
+helpers:
+  headers:
+    web: nginx
+  filters:
+    bots: curl
+  matchers:
+    api: /api/*
+  reverse_proxy:
+    app: http://app:8080
+Caddyfile:
+  import_folders:
+    - sites-enabled
+sites:
+  - shop.example

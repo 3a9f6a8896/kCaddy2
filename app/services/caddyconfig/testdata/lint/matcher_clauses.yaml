@@ -1,0 +1,17 @@
+helpers:
+  matchers:
+    kind:
+      - not-a-clause
+    unknown:
+      - cookie: session
+    string:
+      - host: ""
+    protocol:
+      - protocol: ftp
+    header:
+      - header:
+          X-Api: [a, b]
+    empty: []
+Caddyfile:
+  import_folders:
+    - sites-enabled

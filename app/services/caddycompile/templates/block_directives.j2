@@ -1,0 +1,19 @@
+{# block_directives.j2 - Shared inner directives (use -%} to avoid extra newlines) #}
+{% if not indent %}{% set indent = tab %}{% endif %}
+{% if block.headers_template %}
+{{ indent }}import {{ import_prefix|default:"" }}helpers/headers/{{ block.headers_template }}.caddy
+{% endif -%}
+{% for name in block.filters_templates %}
+{{ indent }}import {{ import_prefix|default:"" }}helpers/filters/{{ name }}.caddy
+{% endfor -%}
+{%- if block.matchers_templates %}
+{%- for key in block.matchers_templates %}
+{{ indent }}import {{ import_prefix|default:"" }}helpers/matchers/{{ key|trim }}.caddy
+{%- endfor %}
+{%- endif %}
+{% if block.has_whitelist_filter %}
+{{ indent }}respond "Access Denied" 403
+{% endif -%}
+{% if block.tls %}
+{{ indent }}tls {{ block.tls }}
+{% endif %}

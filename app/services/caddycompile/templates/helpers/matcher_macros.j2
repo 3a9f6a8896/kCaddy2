@@ -1,0 +1,58 @@
+{# Recursive emission of one matcher clause (single-key object). depth = tab nesting inside @block #}
+{% macro render_clause(clause, depth) export -%}
+{%- for k, v in clause %}
+{%- if forloop.First %}
+{%- if k == "host" %}
+{{ tabs(depth) }}host {{ v }}
+{%- elif k == "path" %}
+{{ tabs(depth) }}path {{ v }}
+{%- elif k == "path_regexp" -%}
+{%- for n, pat in v %}
+{{ tabs(depth) }}path_regexp {{ n }} {{ pat }}
+{%- endfor -%}
+{%- elif k == "query" %}
+{{ tabs(depth) }}query {{ v }}
+{%- elif k == "method" %}
+{{ tabs(depth) }}method {{ v }}
+{%- elif k == "header" -%}
+{%- for f, val in v %}
+{{ tabs(depth) }}header {{ f }} {{ val }}
+{%- endfor -%}
+{%- elif k == "header_regexp" -%}
+{%- for n, pair in v %}
+{{ tabs(depth) }}header_regexp {{ n }} {{ pair.0 }} {{ pair.1 }}
+{%- endfor -%}
+{%- elif k == "protocol" %}
+{{ tabs(depth) }}protocol {{ v }}
+{%- elif k == "remote_ip" %}
+{{ tabs(depth) }}remote_ip {{ v }}
+{%- elif k == "client_ip" %}
+{{ tabs(depth) }}client_ip {{ v }}
+{%- elif k == "status" %}
+{{ tabs(depth) }}status {{ v }}
+{%- elif k == "file" %}
+{{ tabs(depth) }}file {
+{{ tabs(depth|add:1) }}try_files {{ v.try_files|join:" " }}
+{{ tabs(depth) }}}
+{%- elif k == "not" %}
+{{ tabs(depth) }}not {
+{%- for sub in v %}
+{{ render_clause(sub, depth|add:1) }}
+{%- endfor %}
+{{ tabs(depth) }}}
+{%- elif k == "expression" %}
+{{ tabs(depth) }}expression {{ v }}
+{%- elif k == "vars" %}
+{{ tabs(depth) }}vars {
+{%- for vk, vv in v %}
+{{ tabs(depth|add:1) }}{{ vk }} {{ vv }}
+{%- endfor %}
+{{ tabs(depth) }}}
+{%- elif k == "vars_regexp" -%}
+{%- for vk, pat in v %}
+{{ tabs(depth) }}vars_regexp {{ vk }} {{ pat }}
+{%- endfor -%}
+{%- endif -%}
+{%- endif %}
+{%- endfor %}
+{%- endmacro %}

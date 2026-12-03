@@ -1,0 +1,7 @@
+Caddyfile:
+  import_folders:
+    - sites-enabled
+---
+Caddyfile:
+  import_folders:
+    - conf.d

@@ -1,0 +1,9 @@
+helpers:
+  headers:
+    base: &base
+      set:
+        - "Server: nginx"
+    copy: *base
+Caddyfile:
+  import_folders:
+    - sites-enabled

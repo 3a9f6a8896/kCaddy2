@@ -1,0 +1,19 @@
+helpers:
+  headers:
+    web:
+      set:
+        - "Server: nginx"
+        - NoColon
+      strip:
+        - ""
+  filters:
+    bots:
+      type: blacklist
+      kind: ip
+      list:
+        - ""
+      source:
+        - forwarded
+Caddyfile:
+  import_folders:
+    - sites-enabled

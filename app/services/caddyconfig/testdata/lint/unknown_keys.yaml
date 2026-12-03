@@ -1,0 +1,35 @@
+paths:
+  root: /etc/caddy
+  cache: cache
+helpers:
+  snippets: {}
+  headers:
+    web:
+      set:
+        - "Server: nginx"
+      add: []
+  filters:
+    bots:
+      type: blacklist
+      kind: ua
+      list:
+        - curl
+      mode: strict
+  matchers:
+    api:
+      clauses:
+        - path: /api/*
+      label: API
+  reverse_proxy:
+    app:
+      uri: http://app:8080
+      timeout: 30s
+Caddyfile:
+  import_folders:
+    - sites-enabled
+  banner: hello
+sites:
+  - sitename: shop
+    domains: shop.example
+    owner: ops
+plugins: {}

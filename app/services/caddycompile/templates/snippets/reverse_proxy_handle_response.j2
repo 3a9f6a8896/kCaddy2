@@ -1,0 +1,6 @@
+{# reverse_proxy_handle_response.j2 — before include set: rp, otab, itab (tab prefixes). #}
+{% for hr in rp.handle_response %}
+{{ otab }}handle_response {{ hr.matcher }} {
+{{ itab }}error {{ hr.error.status }}{% if hr.error.message %} {{ hr.error.message|tojson }}{% endif %}
+{{ otab }}}
+{% endfor %}

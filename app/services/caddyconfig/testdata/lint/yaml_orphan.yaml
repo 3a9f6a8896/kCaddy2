@@ -1,0 +1,4 @@
+Caddyfile:
+    encode: gzip
+  import_folders:
+    - sites-enabled

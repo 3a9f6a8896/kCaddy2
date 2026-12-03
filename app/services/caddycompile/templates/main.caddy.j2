@@ -1,0 +1,65 @@
+{# main.caddy.j2 - Entry point; global options: ordered ja4 then optional ja4h_header then coraza_waf + ja4-before-tls. #}
+{# Site `ja4 {…}` is http.handlers.ja4 — Caddy requires a global `order` line or adapt fails. #}
+{# When fingerprints.ja4h: order ja4 → ja4h_header → coraza_waf. No global order request_header. #}
+{
+	order ja4 first
+{%- if ja4h_enabled %}
+	order ja4h_header after ja4
+	order coraza_waf after ja4h_header
+{%- else %}
+	order coraza_waf after ja4
+{%- endif %}
+	servers {
+{%- if trusted_proxies_configured %}
+		trusted_proxies static {{ trusted_proxies_ranges }}
+		client_ip_headers {{ trusted_proxies_headers }}
+{%- if trusted_proxies_strict %}
+		trusted_proxies_strict
+{%- endif %}
+{%- endif %}
+		listener_wrappers {
+			ja4
+			tls
+		}
+	}
+{% if auto_https %}
+	auto_https {{ auto_https }}
+{% endif -%}
+}
+{% if import_reverse_proxy_helpers %}
+import helpers/reverse_proxy/*.caddy
+{% endif %}
+{% if http_enabled or https_enabled %}
+{%- if http_enabled %}:{{ http_port }}{% endif %}{% if http_enabled and https_enabled %} {% endif %}{% if https_enabled %}:{{ https_port }}{% endif %} {
+{% include "snippets/coraza_inject.j2" with indent=tab %}
+{% include "block_directives.j2" -%}
+{% if encode %}
+	encode {{ encode }}
+{% endif -%}
+{% for r in block.rewrites %}
+	rewrite {{ r.matcher|default:"*" }} {{ r.rewrite_to }}
+{% endfor -%}
+{% if block.error %}
+{% include "snippets/error_directives.j2" with error_items=block.error indent=tab %}
+{% endif -%}
+{% if caddyfile_log %}
+{% include "snippets/log_block.j2" with log=caddyfile_log outer_prefix=tab log_prefix=tab|add:tab log_indent=2 %}
+{% endif -%}
+{%- if block.reverse_proxy_template %}
+	import {{ block.reverse_proxy_template|trim }}
+{%- elif block.default_page %}
+	root * {{ www_dir|default:"/usr/share/caddy" }}/static-defaults
+	rewrite * /{{ block.default_page|replace:".html," }}.html
+	file_server
+{%- else %}
+	respond{% if block.response_matcher %} {{ block.response_matcher }}{% endif %} "{{ block.response_body|default:"OK" }}" {{ block.response_code|default:200 }}
+{%- endif %}
+{% include "snippets/handle_blocks.j2" with handles=caddyfile_handle %}
+}
+{% endif -%}
+{% for folder in import_folders %}
+import {{ folder }}/*.caddy
+{% endfor -%}
+{% if caddyfile_custom_config %}
+{{ caddyfile_custom_config|indent:0 }}
+{% endif %}

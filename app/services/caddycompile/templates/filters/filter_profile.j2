@@ -1,0 +1,20 @@
+{# filter_profile.j2 - compact output #}
+{% if kind == "ip" -%}
+{% if type == "whitelist" %}{% set _tag = "allowed" %}{% else %}{% set _tag = "blocked" %}{% endif -%}
+@{{ _tag }}_{{ profile_name }} {
+{% if ip_use_expression %}
+	expression `{{ ip_expression }}`
+{% else %}
+	{{ ip_matcher_directive }} {{ list|join:" " }}
+{% endif %}
+}
+{% else -%}
+{% if type == "whitelist" %}{% set _tag = "allowed" %}{% else %}{% set _tag = "blocked" %}{% endif -%}
+@{{ _tag }}_{{ profile_name }} {
+	header_regexp User-Agent "{{ ua_regex }}"
+}
+{% endif -%}
+{% if type == "whitelist" %}{% set _tag = "allowed" %}{% set _action = "pass" %}{% else %}{% set _tag = "blocked" %}{% set _action = "abort" %}{% endif -%}
+handle @{{ _tag }}_{{ profile_name }} {
+	{{ _action }}
+}

@@ -1,0 +1,4 @@
+helpers: none
+Caddyfile:
+  import_folders:
+    - sites-enabled

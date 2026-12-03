@@ -1,0 +1,11 @@
+Caddyfile:
+  import_folders:
+    - sites-enabled
+  handle: none
+sites:
+  - sitename: shop
+    domains: shop.example
+    handle:
+      - mode: regex
+        respond:
+          code: 99

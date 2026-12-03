@@ -1,0 +1,18 @@
+helpers:
+  headers:
+    web:
+      strip:
+        - "X Powered By"
+  reverse_proxy:
+    app:
+      uri: app:8080
+      header_up:
+        strip:
+          - "X Forwarded For"
+Caddyfile:
+  import_folders:
+    - "sites enabled"
+sites:
+  - sitename: shop
+    domains: shop.example
+    group: "front end"

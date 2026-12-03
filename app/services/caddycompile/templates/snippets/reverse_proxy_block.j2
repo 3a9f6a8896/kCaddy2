@@ -1,0 +1,100 @@
+{# reverse_proxy_block.j2 — body inside (snippet_name) { }; set rp, matchers_path_prefix (default ../matchers/). #}
+{% with _rp=rp %}
+{% if _rp.transport and _rp.transport.mode|default:"http" == "http" %}
+	reverse_proxy {{ _rp.matcher|default:"*" }} {{ _rp.uri }} {
+{%- if _rp.matchers_templates %}
+{% include "snippets/matchers_imports.j2" with matchers_templates=_rp.matchers_templates indent=tab|add:tab %}
+{%- endif %}
+		transport http {
+{%- if _rp.transport.tls_insecure_skip_verify %}
+			tls_insecure_skip_verify
+{%- endif %}
+{%- if _rp.transport.tls_server_name %}
+			tls_server_name {{ _rp.transport.tls_server_name }}
+{%- endif %}
+{%- if _rp.transport.custom_config %}
+{{ _rp.transport.custom_config|indent:4 }}
+{%- endif %}
+		}
+{%- if _rp.header_up %}
+{%- for name in _rp.header_up.strip %}
+		header_up -{{ name }}
+{%- endfor %}
+{%- for item in _rp.header_up.set %}
+{% with nv=item|split:": " %}
+		header_up {{ nv.0 }} "{{ nv.1 }}"
+{% endwith %}
+{%- endfor %}
+{%- endif %}
+{%- if _rp.header_down %}
+{%- for name in _rp.header_down.strip %}
+		header_down -{{ name }}
+{%- endfor %}
+{%- for item in _rp.header_down.set %}
+{% with nv=item|split:": " %}
+		header_down {{ nv.0 }} "{{ nv.1 }}"
+{% endwith %}
+{%- endfor %}
+{%- endif %}
+{%- if _rp.handle_response %}
+{% include "snippets/reverse_proxy_handle_response.j2" with rp=_rp otab=tab|add:tab itab=tab|add:tab|add:tab %}
+{%- endif %}
+{%- if _rp.custom_config %}
+{{ _rp.custom_config|indent:2 }}
+{%- endif %}
+	}
+{% else %}
+{%- if _rp.header_up or _rp.header_down %}
+	reverse_proxy {{ _rp.matcher|default:"*" }} {{ _rp.uri }} {
+{%- if _rp.matchers_templates %}
+{% include "snippets/matchers_imports.j2" with matchers_templates=_rp.matchers_templates indent=tab|add:tab %}
+{%- endif %}
+{%- if _rp.header_up %}
+{%- for name in _rp.header_up.strip %}
+		header_up -{{ name }}
+{%- endfor %}
+{%- for item in _rp.header_up.set %}
+{% with nv=item|split:": " %}
+		header_up {{ nv.0 }} "{{ nv.1 }}"
+{% endwith %}
+{%- endfor %}
+{%- endif %}
+{%- if _rp.header_down %}
+{%- for name in _rp.header_down.strip %}
+		header_down -{{ name }}
+{%- endfor %}
+{%- for item in _rp.header_down.set %}
+{% with nv=item|split:": " %}
+		header_down {{ nv.0 }} "{{ nv.1 }}"
+{% endwith %}
+{%- endfor %}
+{%- endif %}
+{%- if _rp.handle_response %}
+{% include "snippets/reverse_proxy_handle_response.j2" with rp=_rp otab=tab|add:tab itab=tab|add:tab|add:tab %}
+{%- endif %}
+{%- if _rp.custom_config %}
+{{ _rp.custom_config|indent:2 }}
+{%- endif %}
+	}
+{%- else %}
+{%- if _rp.custom_config or _rp.handle_response or _rp.matchers_templates %}
+	reverse_proxy {{ _rp.matcher|default:"*" }} {{ _rp.uri }} {
+{%- if _rp.matchers_templates %}
+{% include "snippets/matchers_imports.j2" with matchers_templates=_rp.matchers_templates indent=tab|add:tab %}
+{%- endif %}
+{%- if _rp.handle_response %}
+{% include "snippets/reverse_proxy_handle_response.j2" with rp=_rp otab=tab|add:tab itab=tab|add:tab|add:tab %}
+{%- endif %}
+{%- if _rp.custom_config %}
+{{ _rp.custom_config|indent:2 }}
+{%- endif %}
+	}
+{%- else %}
+	reverse_proxy {{ _rp.matcher|default:"*" }} {{ _rp.uri }}
+{%- if _rp.custom_config %}
+{{ _rp.custom_config|indent:1 }}
+{%- endif %}
+{%- endif %}
+{%- endif %}
+{%- endif %}
+{% endwith %}

@@ -1,0 +1,4 @@
+sitename: other
+domains:
+  - shop.example
+reverse_proxy_template: missing_rpx

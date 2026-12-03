@@ -1,0 +1,17 @@
+Caddyfile:
+  import_folders:
+    - sites-enabled
+  default_page: "index
+	page"
+  custom_config: |
+    handle /health {
+    	respond "ok	fine" 200
+    }
+sites:
+  - sitename: shop
+    domains: shop.example
+    custom_config: |
+      header {
+      	X-Shop "1"
+      }
+    encode: gzip

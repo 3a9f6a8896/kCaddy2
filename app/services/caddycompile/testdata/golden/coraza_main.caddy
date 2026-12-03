@@ -1,0 +1,44 @@
+{
+	order ja4 first
+	order coraza_waf after ja4
+	servers {
+		listener_wrappers {
+			ja4
+			tls
+		}
+	}
+}
+
+import helpers/reverse_proxy/*.caddy
+
+:80 {
+
+	route {
+		ja4 {
+			var_name ja4
+		}
+		request_header -Ja4
+		request_header -X-KCaddy-Ja4-Overridden
+		request_header -X-KCaddy-Ja4-Override-Header
+		request_header Ja4 {http.vars.ja4}
+		coraza_waf {
+			directives `
+				SecRuleEngine DetectionOnly
+				SecRequestBodyAccess Off
+				SecAuditEngine On
+				SecAuditLogType Serial
+				SecAuditLogFormat JSON
+				SecAuditLogParts ABCFHZ
+				SecAuditLog {{LOG_DIR}}/global-logger/uncategorized.jsonl
+				SecRule REQUEST_URI "@unconditionalMatch" "id:1000,phase:1,pass,nolog"
+			`
+		}
+	}
+
+	import helpers/headers/default.caddy
+
+	respond "OK" 200
+
+}
+
+import sites-enabled/*.caddy

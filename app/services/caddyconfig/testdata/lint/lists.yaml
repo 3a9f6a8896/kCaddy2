@@ -1,0 +1,10 @@
+helpers:
+  headers:
+    web:
+      set:
+        - "Server: nginx"
+        - [a, b]
+Caddyfile:
+  import_folders:
+    - sites-enabled
+  filters_templates: bots

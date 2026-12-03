@@ -1,0 +1,7 @@
+helpers:
+  headers:
+    bare:
+      defer: true
+Caddyfile:
+  import_folders:
+    - sites-enabled

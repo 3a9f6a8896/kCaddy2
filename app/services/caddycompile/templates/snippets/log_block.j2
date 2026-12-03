@@ -1,0 +1,45 @@
+{# log_block.j2 - Renders a Caddy log block. Expects: log (object), log_prefix (tabs for block body), log_indent (n for indent filter). Optionally outer_prefix (tabs for "log {" line, default tab). #}
+{{ outer_prefix|default:tab }}{% if log.logger_name %}log {{ log.logger_name }} {% else %}log {% endif %}{
+{% if log.hostnames %}
+{{ log_prefix }}hostnames {{ log.hostnames|join:" " }}
+{% endif -%}
+{% if log.no_hostname %}
+{{ log_prefix }}no_hostname
+{% endif -%}
+{# Caddyfile requires "output file <path>" (or stdout|stderr|discard|net ...). A bare path is NOT valid. #}
+{# kCaddy-only auto: true = force default file under log_dir; false = no automatic output line. #}
+{% if log.output %}
+{% with _out=log.output|trim %}
+{% if _out|startswith:"file " or _out == "stdout" or _out == "stderr" or _out == "discard" or _out|startswith:"net " %}
+{{ log_prefix }}output {{ _out }}
+{% else %}
+{{ log_prefix }}output file {{ _out }}
+{% endif %}
+{% endwith %}
+{% elif log.auto == false %}
+{# explicit auto: false #}
+{% elif log.auto %}
+{% if safe_name %}
+{{ log_prefix }}output file {{ log_dir|default:"/var/log/caddy" }}/{{ safe_name }}.log
+{% elif log_output_basename %}
+{{ log_prefix }}output file {{ log_dir|default:"/var/log/caddy" }}/{{ log_output_basename }}.log
+{% endif %}
+{% elif safe_name %}
+{{ log_prefix }}output file {{ log_dir|default:"/var/log/caddy" }}/{{ safe_name }}.log
+{% endif -%}
+{% if log.format %}
+{{ log_prefix }}format {{ log.format }}
+{% endif -%}
+{% if log.level %}
+{{ log_prefix }}level {{ log.level }}
+{% endif -%}
+{% if log.include %}
+{{ log_prefix }}include {{ log.include|join:" " }}
+{% endif -%}
+{% if log.exclude %}
+{{ log_prefix }}exclude {{ log.exclude|join:" " }}
+{% endif -%}
+{% if log.custom_config %}
+{{ log.custom_config|indent:log_indent }}
+{% endif %}
+{{ outer_prefix|default:tab }}}

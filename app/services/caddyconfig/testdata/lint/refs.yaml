@@ -1,0 +1,62 @@
+honeypot:
+  sites:
+    - shop
+helpers:
+  headers:
+    secure:
+      set:
+        - "X-Frame-Options: DENY"
+  filters:
+    bots:
+      type: blacklist
+      kind: ua
+      list:
+        - curl
+  matchers:
+    api_matcher:
+      name: api
+      clauses:
+        - path: /api/*
+    api_v2:
+      - path: /v2/*
+    static:
+      - path: /static/*
+  reverse_proxy:
+    app:
+      uri: http://app:8080
+      matchers_templates:
+        - static
+Caddyfile:
+  import_folders:
+    - sites-enabled
+  headers_template: secure
+  filters_templates:
+    - bots
+  matchers_templates: "api_*"
+  reverse_proxy_template: app
+  handle:
+    - matcher: "@api"
+      headers_template: secure
+      matchers_templates:
+        - api_matcher
+      reverse_proxy_template: app
+sites:
+  - sitename: shop
+    domains: shop.example
+    headers_template: secure
+    filters_templates:
+      - bots
+    matchers_templates:
+      - api_v2
+    reverse_proxy_template: app
+    custom_config: |
+      # mail user@api.example
+      handle @api {
+        respond "ok"
+      }
+    handle:
+      - matcher: "@api_v2"
+        headers_template: secure
+        matchers_templates:
+          - static
+        reverse_proxy_template: app

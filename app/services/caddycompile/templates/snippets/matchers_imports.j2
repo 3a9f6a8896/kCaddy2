@@ -1,0 +1,17 @@
+{# matchers_imports.j2 — expanded profile keys. matchers_path_prefix overrides path (e.g. ../matchers/ in helpers/reverse_proxy snippets). #}
+{# Jinja parity: default(_pfx ~ 'helpers/matchers/') — do NOT |add after default (that double-appends when prefix is set). #}
+{% with _pfx=import_prefix|default:"" %}
+{% with _fallback=_pfx|add:"helpers/matchers/" %}
+{% with _match_dir=matchers_path_prefix|default:_fallback %}
+{% with _ind=indent|default:tab %}
+{% with _keys=matchers_templates|as_list %}
+{% if _keys %}
+{% for key in _keys %}
+{{ _ind }}import {{ _match_dir }}{{ key|trim }}.caddy
+{% endfor %}
+{% endif %}
+{% endwith %}
+{% endwith %}
+{% endwith %}
+{% endwith %}
+{% endwith %}

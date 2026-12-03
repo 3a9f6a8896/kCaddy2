@@ -1,0 +1,19 @@
+paths:
+  root: /etc/caddy
+  www: www
+helpers:
+  headers:
+    default:
+      set:
+        - "Server: nginx"
+      strip:
+        - "X-Powered-By"
+      defer: true
+  filters:
+    block_bots:
+      type: blacklist
+      kind: ua
+      list:
+        - "curl"
+  # matchers deferred — tolerated here
+  matchers: {}

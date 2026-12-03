@@ -1,0 +1,13 @@
+helpers:
+  reverse_proxy:
+    app:
+      matcher: "*"
+Caddyfile:
+  import_folders:
+    - sites-enabled
+sites:
+  - domains: blog.example
+    root:
+      file_server: true
+    rewrites:
+      - matcher: /old

@@ -1,0 +1,13 @@
+{# header_profile.j2 - single header { } block: strip then set, then defer (matches reverse_proxy header_* order) #}
+header {
+{% for name in strip_headers %}
+	-{{ name }}
+{% endfor %}
+{% for name, value in set_headers %}
+	{{ name }} "{{ value }}"
+{% endfor %}
+{% if defer %}
+
+	defer
+{% endif %}
+}

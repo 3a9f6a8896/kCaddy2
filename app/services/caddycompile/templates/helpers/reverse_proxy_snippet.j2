@@ -1,0 +1,4 @@
+{# Named snippet; loaded once from main Caddyfile via import helpers/reverse_proxy/*.caddy #}
+({{ snippet_name }}) {
+{% include "snippets/reverse_proxy_block.j2" %}
+}

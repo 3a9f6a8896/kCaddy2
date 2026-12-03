@@ -1,0 +1,15 @@
+id: e2e-ua-whitelist
+kind: list
+target: ua
+role: whitelist
+source:
+  type: file
+  url: ""
+  path: testing/e2e/signatures/e2e-ua-whitelist.txt
+  format: ua_lines
+  comment_prefix: "#"
+  separator: "\n"
+refresh:
+  interval: 24h
+  if_modified_since: false
+license: Unlicense

@@ -1,0 +1,40 @@
+{# handle_blocks.j2 — set handles (list), import_prefix (str). Normalized handle dicts with response_body/response_code. #}
+{% if not indent %}{% set indent = tab %}{% endif %}
+{% for h in handles %}
+{% if h.mode == "path" %}{% set _dir = "handle_path" %}{% elif h.mode == "errors" %}{% set _dir = "handle_errors" %}{% else %}{% set _dir = "handle" %}{% endif %}
+{{ indent }}{{ _dir }}{% if h.matcher %} {{ h.matcher }}{% endif %} {
+{% if h.matchers_templates %}
+{% include "snippets/matchers_imports.j2" with matchers_templates=h.matchers_templates indent=indent|add:tab %}
+{% endif %}
+{% if h.headers_template %}
+{{ indent|add:tab }}import {{ import_prefix|default:"" }}helpers/headers/{{ h.headers_template }}.caddy
+{% endif -%}
+{% for r in h.rewrites %}
+{{ indent|add:tab|add:tab }}rewrite {{ r.matcher|default:"*" }} {{ r.rewrite_to }}
+{% endfor -%}
+{% if h.root and h.root.path %}
+{{ indent|add:tab }}root {{ h.root.matcher|default:"*" }} {{ h.root.path }}
+{% if h.root.custom_config %}
+{{ h.root.custom_config|indent:2 }}
+{% endif -%}
+{% if h.root.file_server %}
+{{ indent|add:tab }}file_server
+{% endif -%}
+{% if h.root.error %}
+{% include "snippets/error_directives.j2" with error_items=h.root.error indent=indent|add:tab %}
+{% endif -%}
+{% endif -%}
+{%- if h.error %}
+{% include "snippets/error_directives.j2" with error_items=h.error indent=indent|add:tab %}
+{% endif -%}
+{%- if h.reverse_proxy_template %}
+{{ indent|add:tab }}import {{ h.reverse_proxy_template|trim }}
+{%- endif %}
+{% if h.response_body or h.response_code %}
+{{ indent|add:tab }}respond "{{ h.response_body|default:"OK" }}" {{ h.response_code|default:200 }}
+{% endif -%}
+{% if h.custom_config %}
+{{ h.custom_config|indent:2 }}
+{% endif %}
+{{ indent }}}
+{% endfor -%}

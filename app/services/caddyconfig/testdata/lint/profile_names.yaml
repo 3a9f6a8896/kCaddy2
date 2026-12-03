@@ -1,0 +1,20 @@
+helpers:
+  headers:
+    web-default:
+      set:
+        - "Server: nginx"
+  filters:
+    bad.bots:
+      type: blacklist
+      kind: ua
+      list:
+        - curl
+  matchers:
+    api-v1:
+      - path: /api/*
+  reverse_proxy:
+    app-1:
+      uri: http://app:8080
+Caddyfile:
+  import_folders:
+    - sites-enabled

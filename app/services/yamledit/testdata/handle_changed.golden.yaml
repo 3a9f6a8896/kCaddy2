@@ -1,0 +1,7 @@
+sites:
+  - sitename: shop
+    domains: shop.example
+    encode: gzip
+    handle:
+      - matcher: /v2
+        mode: path

@@ -1,0 +1,10 @@
+helpers:
+  reverse_proxy:
+    # sibling profile comment
+    sib:
+      matcher: '*'
+      uri: http://sib:8080
+    # edited profile head comment
+    edited:
+      matcher: '*' # inline on untouched key
+      uri: http://new:8080

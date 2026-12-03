@@ -1,0 +1,15 @@
+id: e2e-ip-blacklist
+kind: list
+target: ip
+role: blacklist
+source:
+  type: file
+  url: ""
+  path: testing/e2e/signatures/e2e-ip-blacklist.txt
+  format: ip_lines
+  comment_prefix: "#"
+  separator: "\n"
+refresh:
+  interval: 24h
+  if_modified_since: true
+license: Unlicense
